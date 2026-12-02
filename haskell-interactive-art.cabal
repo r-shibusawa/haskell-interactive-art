@@ -6738,3 +6738,963 @@ executable s70-15
   hs-source-dirs: series70/sketches/15_webcam_activity_hmm
   main-is:        Main.hs
   build-depends:  haskell-interactive-art
+
+executable s71-00
+  import:         shared
+  hs-source-dirs: series71/sketches/00_sense_think_act
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s71-01
+  import:         shared
+  hs-source-dirs: series71/sketches/01_embodiment_passive_walker
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s71-02
+  import:         shared
+  hs-source-dirs: series71/sketches/02_moravec_paradox
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s71-03
+  import:         shared
+  hs-source-dirs: series71/sketches/03_reality_gap_intro
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s71-04
+  import:         shared
+  hs-source-dirs: series71/sketches/04_sensor_noise_fusion
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s71-05
+  import:         shared
+  hs-source-dirs: series71/sketches/05_latency_control
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s71-06
+  import:         shared
+  hs-source-dirs: series71/sketches/06_motor_limits
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s71-07
+  import:         shared
+  hs-source-dirs: series71/sketches/07_rotation_for_learning
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s71-08
+  import:         shared
+  hs-source-dirs: series71/sketches/08_action_spaces
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s71-09
+  import:         shared
+  hs-source-dirs: series71/sketches/09_control_frequency
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s71-10
+  import:         shared
+  hs-source-dirs: series71/sketches/10_coordinate_frames
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s71-11
+  import:         shared
+  hs-source-dirs: series71/sketches/11_teleop_data
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s71-12
+  import:         shared
+  hs-source-dirs: series71/sketches/12_success_rate_ci
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s71-13
+  import:         shared
+  hs-source-dirs: series71/sketches/13_generalization_axes
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s71-14
+  import:         shared
+  hs-source-dirs: series71/sketches/14_proprioception_sound
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s71-15
+  import:         shared
+  hs-source-dirs: series71/sketches/15_webcam_sense_act
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s72-00
+  import:         shared
+  hs-source-dirs: series72/sketches/00_pinhole_camera
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s72-01
+  import:         shared
+  hs-source-dirs: series72/sketches/01_lens_distortion
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s72-02
+  import:         shared
+  hs-source-dirs: series72/sketches/02_stereo_depth
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s72-03
+  import:         shared
+  hs-source-dirs: series72/sketches/03_depth_to_pointcloud
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s72-04
+  import:         shared
+  hs-source-dirs: series72/sketches/04_ransac_plane
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s72-05
+  import:         shared
+  hs-source-dirs: series72/sketches/05_normals_clusters
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s72-06
+  import:         shared
+  hs-source-dirs: series72/sketches/06_icp_alignment
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s72-07
+  import:         shared
+  hs-source-dirs: series72/sketches/07_occupancy_grid
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s72-08
+  import:         shared
+  hs-source-dirs: series72/sketches/08_visual_odometry
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s72-09
+  import:         shared
+  hs-source-dirs: series72/sketches/09_pose_graph_slam
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s72-10
+  import:         shared
+  hs-source-dirs: series72/sketches/10_bev_projection
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s72-11
+  import:         shared
+  hs-source-dirs: series72/sketches/11_semantic_voxels
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s72-12
+  import:         shared
+  hs-source-dirs: series72/sketches/12_nerf_volume_rendering
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s72-13
+  import:         shared
+  hs-source-dirs: series72/sketches/13_gaussian_splatting_2d
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s72-14
+  import:         shared
+  hs-source-dirs: series72/sketches/14_lidar_sound
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s72-15
+  import:         shared
+  hs-source-dirs: series72/sketches/15_webcam_depth_cues
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s73-00
+  import:         shared
+  hs-source-dirs: series73/sketches/00_timestep_loop
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s73-01
+  import:         shared
+  hs-source-dirs: series73/sketches/01_contact_impulse
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s73-02
+  import:         shared
+  hs-source-dirs: series73/sketches/02_friction_cone
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s73-03
+  import:         shared
+  hs-source-dirs: series73/sketches/03_joints_ragdoll
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s73-04
+  import:         shared
+  hs-source-dirs: series73/sketches/04_reality_gap
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s73-05
+  import:         shared
+  hs-source-dirs: series73/sketches/05_system_identification
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s73-06
+  import:         shared
+  hs-source-dirs: series73/sketches/06_domain_randomization
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s73-07
+  import:         shared
+  hs-source-dirs: series73/sketches/07_residual_learning
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s73-08
+  import:         shared
+  hs-source-dirs: series73/sketches/08_differentiable_sim
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s73-09
+  import:         shared
+  hs-source-dirs: series73/sketches/09_parallel_envs
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s73-10
+  import:         shared
+  hs-source-dirs: series73/sketches/10_evolution_strategy_policy
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s73-11
+  import:         shared
+  hs-source-dirs: series73/sketches/11_curriculum
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s73-12
+  import:         shared
+  hs-source-dirs: series73/sketches/12_actuator_model
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s73-13
+  import:         shared
+  hs-source-dirs: series73/sketches/13_sim_to_real_pipeline
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s73-14
+  import:         shared
+  hs-source-dirs: series73/sketches/14_collision_sound
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s73-15
+  import:         shared
+  hs-source-dirs: series73/sketches/15_webcam_domain_randomization
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s74-00
+  import:         shared
+  hs-source-dirs: series74/sketches/00_behavior_cloning
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s74-01
+  import:         shared
+  hs-source-dirs: series74/sketches/01_compounding_error
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s74-02
+  import:         shared
+  hs-source-dirs: series74/sketches/02_dagger
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s74-03
+  import:         shared
+  hs-source-dirs: series74/sketches/03_noise_injection
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s74-04
+  import:         shared
+  hs-source-dirs: series74/sketches/04_multimodal_demos
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s74-05
+  import:         shared
+  hs-source-dirs: series74/sketches/05_action_chunking
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s74-06
+  import:         shared
+  hs-source-dirs: series74/sketches/06_goal_conditioned
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s74-07
+  import:         shared
+  hs-source-dirs: series74/sketches/07_dataset_quality
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s74-08
+  import:         shared
+  hs-source-dirs: series74/sketches/08_inverse_rl
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s74-09
+  import:         shared
+  hs-source-dirs: series74/sketches/09_gail_discriminator
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s74-10
+  import:         shared
+  hs-source-dirs: series74/sketches/10_bc_vs_rl
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s74-11
+  import:         shared
+  hs-source-dirs: series74/sketches/11_data_augmentation
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s74-12
+  import:         shared
+  hs-source-dirs: series74/sketches/12_mouse_teleop_bc
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s74-13
+  import:         shared
+  hs-source-dirs: series74/sketches/13_correction_feedback
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s74-14
+  import:         shared
+  hs-source-dirs: series74/sketches/14_melody_imitation
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s74-15
+  import:         shared
+  hs-source-dirs: series74/sketches/15_webcam_gesture_imitation
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s75-00
+  import:         shared
+  hs-source-dirs: series75/sketches/00_why_generative
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s75-01
+  import:         shared
+  hs-source-dirs: series75/sketches/01_sampling_basics
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s75-02
+  import:         shared
+  hs-source-dirs: series75/sketches/02_langevin_score
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s75-03
+  import:         shared
+  hs-source-dirs: series75/sketches/03_forward_noising
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s75-04
+  import:         shared
+  hs-source-dirs: series75/sketches/04_ddpm_train_sample
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s75-05
+  import:         shared
+  hs-source-dirs: series75/sketches/05_ddim_steps
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s75-06
+  import:         shared
+  hs-source-dirs: series75/sketches/06_flow_matching
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s75-07
+  import:         shared
+  hs-source-dirs: series75/sketches/07_rectified_flow
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s75-08
+  import:         shared
+  hs-source-dirs: series75/sketches/08_conditional_policy
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s75-09
+  import:         shared
+  hs-source-dirs: series75/sketches/09_trajectory_chunks
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s75-10
+  import:         shared
+  hs-source-dirs: series75/sketches/10_guidance
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s75-11
+  import:         shared
+  hs-source-dirs: series75/sketches/11_inpainting_constraints
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s75-12
+  import:         shared
+  hs-source-dirs: series75/sketches/12_action_tokens
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s75-13
+  import:         shared
+  hs-source-dirs: series75/sketches/13_vae_energy
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s75-14
+  import:         shared
+  hs-source-dirs: series75/sketches/14_diffusion_sound
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s75-15
+  import:         shared
+  hs-source-dirs: series75/sketches/15_webcam_conditioned_generation
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s76-00
+  import:         shared
+  hs-source-dirs: series76/sketches/00_what_is_world_model
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s76-01
+  import:         shared
+  hs-source-dirs: series76/sketches/01_linear_dynamics_fit
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s76-02
+  import:         shared
+  hs-source-dirs: series76/sketches/02_mlp_dynamics
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s76-03
+  import:         shared
+  hs-source-dirs: series76/sketches/03_rollout_error
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s76-04
+  import:         shared
+  hs-source-dirs: series76/sketches/04_random_shooting_mpc
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s76-05
+  import:         shared
+  hs-source-dirs: series76/sketches/05_cem_planning
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s76-06
+  import:         shared
+  hs-source-dirs: series76/sketches/06_model_vs_true_planning
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s76-07
+  import:         shared
+  hs-source-dirs: series76/sketches/07_imagination_training
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s76-08
+  import:         shared
+  hs-source-dirs: series76/sketches/08_ensemble_uncertainty
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s76-09
+  import:         shared
+  hs-source-dirs: series76/sketches/09_autoencoder_frames
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s76-10
+  import:         shared
+  hs-source-dirs: series76/sketches/10_latent_dynamics
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s76-11
+  import:         shared
+  hs-source-dirs: series76/sketches/11_jepa_latent_prediction
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s76-12
+  import:         shared
+  hs-source-dirs: series76/sketches/12_action_video_prediction
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s76-13
+  import:         shared
+  hs-source-dirs: series76/sketches/13_counterfactual
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s76-14
+  import:         shared
+  hs-source-dirs: series76/sketches/14_predictive_rhythm
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s76-15
+  import:         shared
+  hs-source-dirs: series76/sketches/15_webcam_next_frame
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s77-00
+  import:         shared
+  hs-source-dirs: series77/sketches/00_vla_overview
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s77-01
+  import:         shared
+  hs-source-dirs: series77/sketches/01_tokenize_words
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s77-02
+  import:         shared
+  hs-source-dirs: series77/sketches/02_image_patches
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s77-03
+  import:         shared
+  hs-source-dirs: series77/sketches/03_attention
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s77-04
+  import:         shared
+  hs-source-dirs: series77/sketches/04_contrastive_grounding
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s77-05
+  import:         shared
+  hs-source-dirs: series77/sketches/05_language_conditioned_bc
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s77-06
+  import:         shared
+  hs-source-dirs: series77/sketches/06_action_tokenization
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s77-07
+  import:         shared
+  hs-source-dirs: series77/sketches/07_vla_forward_pass
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s77-08
+  import:         shared
+  hs-source-dirs: series77/sketches/08_skill_selection
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s77-09
+  import:         shared
+  hs-source-dirs: series77/sketches/09_hierarchical_control
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s77-10
+  import:         shared
+  hs-source-dirs: series77/sketches/10_cross_embodiment
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s77-11
+  import:         shared
+  hs-source-dirs: series77/sketches/11_chain_of_thought_subgoals
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s77-12
+  import:         shared
+  hs-source-dirs: series77/sketches/12_scaling_curve
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s77-13
+  import:         shared
+  hs-source-dirs: series77/sketches/13_generalization_eval
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s77-14
+  import:         shared
+  hs-source-dirs: series77/sketches/14_spoken_command_tones
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s77-15
+  import:         shared
+  hs-source-dirs: series77/sketches/15_webcam_grounding
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s78-00
+  import:         shared
+  hs-source-dirs: series78/sketches/00_inverted_pendulum_walk
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s78-01
+  import:         shared
+  hs-source-dirs: series78/sketches/01_zmp_support
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s78-02
+  import:         shared
+  hs-source-dirs: series78/sketches/02_capture_point
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s78-03
+  import:         shared
+  hs-source-dirs: series78/sketches/03_slip_hopping
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s78-04
+  import:         shared
+  hs-source-dirs: series78/sketches/04_cpg_gaits
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s78-05
+  import:         shared
+  hs-source-dirs: series78/sketches/05_rl_locomotion
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s78-06
+  import:         shared
+  hs-source-dirs: series78/sketches/06_terrain_robustness
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s78-07
+  import:         shared
+  hs-source-dirs: series78/sketches/07_footstep_planning
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s78-08
+  import:         shared
+  hs-source-dirs: series78/sketches/08_friction_grasp
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s78-09
+  import:         shared
+  hs-source-dirs: series78/sketches/09_force_closure
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s78-10
+  import:         shared
+  hs-source-dirs: series78/sketches/10_impedance_control
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s78-11
+  import:         shared
+  hs-source-dirs: series78/sketches/11_tactile_slip
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s78-12
+  import:         shared
+  hs-source-dirs: series78/sketches/12_in_hand_rotation
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s78-13
+  import:         shared
+  hs-source-dirs: series78/sketches/13_push_and_whole_body
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s78-14
+  import:         shared
+  hs-source-dirs: series78/sketches/14_gait_rhythm_sound
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s78-15
+  import:         shared
+  hs-source-dirs: series78/sketches/15_webcam_grasp_target
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s79-00
+  import:         shared
+  hs-source-dirs: series79/sketches/00_bicycle_model
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s79-01
+  import:         shared
+  hs-source-dirs: series79/sketches/01_pure_pursuit
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s79-02
+  import:         shared
+  hs-source-dirs: series79/sketches/02_stanley
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s79-03
+  import:         shared
+  hs-source-dirs: series79/sketches/03_dynamic_bicycle
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s79-04
+  import:         shared
+  hs-source-dirs: series79/sketches/04_mpc_tracking
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s79-05
+  import:         shared
+  hs-source-dirs: series79/sketches/05_sensor_fusion
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s79-06
+  import:         shared
+  hs-source-dirs: series79/sketches/06_multi_object_tracking
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s79-07
+  import:         shared
+  hs-source-dirs: series79/sketches/07_occupancy_prediction
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s79-08
+  import:         shared
+  hs-source-dirs: series79/sketches/08_trajectory_prediction
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s79-09
+  import:         shared
+  hs-source-dirs: series79/sketches/09_frenet_lattice
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s79-10
+  import:         shared
+  hs-source-dirs: series79/sketches/10_intersection_behavior
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s79-11
+  import:         shared
+  hs-source-dirs: series79/sketches/11_traffic_idm
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s79-12
+  import:         shared
+  hs-source-dirs: series79/sketches/12_end_to_end_bc
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s79-13
+  import:         shared
+  hs-source-dirs: series79/sketches/13_modular_vs_end_to_end
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s79-14
+  import:         shared
+  hs-source-dirs: series79/sketches/14_parking_sensor_sound
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s79-15
+  import:         shared
+  hs-source-dirs: series79/sketches/15_webcam_lane_detection
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s80-00
+  import:         shared
+  hs-source-dirs: series80/sketches/00_safe_set
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s80-01
+  import:         shared
+  hs-source-dirs: series80/sketches/01_cbf_safety_filter
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s80-02
+  import:         shared
+  hs-source-dirs: series80/sketches/02_reachability
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s80-03
+  import:         shared
+  hs-source-dirs: series80/sketches/03_speed_separation
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s80-04
+  import:         shared
+  hs-source-dirs: series80/sketches/04_conformal_prediction
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s80-05
+  import:         shared
+  hs-source-dirs: series80/sketches/05_ood_detection
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s80-06
+  import:         shared
+  hs-source-dirs: series80/sketches/06_runtime_monitor
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s80-07
+  import:         shared
+  hs-source-dirs: series80/sketches/07_failure_modes
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s80-08
+  import:         shared
+  hs-source-dirs: series80/sketches/08_goal_inference
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s80-09
+  import:         shared
+  hs-source-dirs: series80/sketches/09_shared_autonomy
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s80-10
+  import:         shared
+  hs-source-dirs: series80/sketches/10_legibility
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s80-11
+  import:         shared
+  hs-source-dirs: series80/sketches/11_handover
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s80-12
+  import:         shared
+  hs-source-dirs: series80/sketches/12_trust_calibration
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s80-13
+  import:         shared
+  hs-source-dirs: series80/sketches/13_fleet_learning
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s80-14
+  import:         shared
+  hs-source-dirs: series80/sketches/14_proximity_warning_sound
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s80-15
+  import:         shared
+  hs-source-dirs: series80/sketches/15_webcam_safety_zone
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art

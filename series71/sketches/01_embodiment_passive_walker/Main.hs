@@ -1,0 +1,829 @@
+-- ============================================
+-- 71-01 体のかたちも知能 ─ モータも制御もない「受動歩行」。ゆるい坂を、重力だけで 2 本の脚が歩く
+-- 脚 2 本のコンパスの模型：腰に質量 mH、各脚に質量 m。足が着く瞬間に衝突でエネルギーを失い、坂を下ることで取りもどす
+-- 坂の角度と脚の質量の位置で「歩き続ける・転ぶ」が決まる → 歩きの一部は体のかたちがつくっている（制御なし）
+-- 操作：↑↓ 坂の角度 / ← → 脚の質量の位置 / M 腰の重さ / スペース 押す（じゃまする）/ R はじめから
+-- ============================================
+{-# LANGUAGE BangPatterns #-}
+module Main (main) where
+
+import Art hiding (Path)
+import Data.Bits (shiftR, xor, (.|.))
+import Data.List (foldl', sortBy)
+import qualified Data.Sequence as Seq
+import qualified Data.Vector.Unboxed as U
+import Data.Word (Word32)
+import Numeric (floatToDigits)
+import System.Environment (lookupEnv)
+import System.IO (hSetEncoding, stdout, utf8)
+
+grav, legL, simDt :: Double
+grav = 9.81                                   -- 重力（m/s²）
+legL = 1.0                                    -- 脚の長さ（m）
+simDt = 0.002                                 -- ★ 物理の 1 歩（秒）。4 次のルンゲ–クッタで進める
+
+-- 3° の坂・腰 10 kg・脚 5 kg（真ん中）でくり返し歩くときの、足が着いた直後の状態 [支える脚の角, 振る脚の角, 角速度 2 つ]
+gait0 :: [Double]
+gait0 = [-0.2186688029391506, -0.32338855805881234, 1.0923835898655265, -0.377373948899938]
+
+-- 体と坂：a = 足から脚の質量まで、b = 脚の質量から腰まで
+data Prm = Prm { pmH, pm, pa, pb, pSlope :: !Double }
+
+prm0 :: Prm
+prm0 = Prm 10 5 0.5 0.5 (3 * pi / 180)        -- ★ 腰 10 kg、脚 5 kg、真ん中、坂 3°
+
+fallFrames :: Int
+fallFrames = 180                              -- 転んでから 3 秒（60 フレーム/秒）でやり直す
+
+-- 歩く模型の状態
+data Walk = Walk
+  { kSt    :: [Double]                        -- [θ1, θ2, ω1, ω2]
+  , kFx    :: !Double                         -- いま支えている足の位置
+  , kFy    :: !Double
+  , kSteps :: !Int
+  , kStepT :: !Double                         -- この 1 歩にかかっている時間
+  , kLens  :: [Double]                        -- 1 歩ごとの歩幅（最近 60 歩）
+  , kLoss  :: !Double }                       -- いまの 1 歩の衝突で失った運動エネルギー
+
+data Ev = EvNone | EvStep | EvFall deriving Eq
+
+data World = World
+  { wPrm      :: !Prm
+  , wWalk     :: Walk
+  , wFallen   :: !Bool
+  , wFallAge  :: !Int                         -- 転んでからのフレーム数
+  , wFrame    :: !Int
+  , wEnergy   :: [Double]                     -- 運動エネルギー（最近 400 点）
+  , wHip      :: [(Double, Double)]            -- 腰の通った道（最近 300 点）
+  , wTest     :: [(String, Bool)] }
+
+main :: IO ()
+main = runSketch (sketch "71-01 Passive dynamic walker" world0)
+  { skBack  = col bgc
+  , skStart = \_ -> do
+      printSelfTest selfTest
+      pure world0 { wTest = selfTest }
+  , skStep  = \_ _ w -> pure (step w)
+  , skDraw  = draw
+  , skEvent = event }
+
+walk0 :: Walk
+walk0 = Walk gait0 0 0 0 0 [] 0
+
+world0 :: World
+world0 = restart (World prm0 walk0 False 0 0 [] [] [])
+
+restart :: World -> World
+restart w = w { wWalk = walk0, wFallen = False, wFallAge = 0, wEnergy = [], wHip = [] }
+
+el :: [Double] -> Int -> Double
+el s i = at' s i 0
+
+-- ★ 運動方程式 M(q) q'' = 右辺（ラグランジュの方法で求めた）。q = [θ1 支える脚, θ2 振る脚]（鉛直から、前へ倒れると +）
+walkDeriv :: Prm -> [Double] -> [Double]
+walkDeriv p s =
+  let l = pa p + pb p
+      a = pmH p * l * l + pm p * pa p * pa p + pm p * l * l
+      d = pm p * pb p * pb p
+      mlb = pm p * l * pb p
+      c = cos (el s 0 + el s 1)
+      sn = sin (el s 0 + el s 1)
+      bc = mlb * c
+      r1 = mlb * sn * el s 3 * el s 3 + grav * (pmH p * l + pm p * pa p + pm p * l) * sin (el s 0)
+      r2 = mlb * sn * el s 2 * el s 2 - grav * pm p * pb p * sin (el s 1)
+      det = a * d - bc * bc
+  in [el s 2, el s 3, (d * r1 - bc * r2) / det, (a * r2 - bc * r1) / det]
+
+type P2 = (Double, Double)
+
+-- 足・脚の質量・腰・振る脚の質量・振る足の位置
+data Pts = Pts { qFoot, qM1, qHip, qM2, qFoot2 :: P2 }
+
+walkPts :: Prm -> [Double] -> Double -> Double -> Pts
+walkPts p s fx fy =
+  let l = pa p + pb p
+      s1 = sin (el s 0)
+      c1 = cos (el s 0)
+      s2 = sin (el s 1)
+      c2 = cos (el s 1)
+      hip@(hx, hy) = (fx + l * s1, fy + l * c1)
+  in Pts (fx, fy) (fx + pa p * s1, fy + pa p * c1) hip (hx + pb p * s2, hy - pb p * c2) (hx + l * s2, hy - l * c2)
+
+-- 速さ：(脚の質量 1, 腰, 脚の質量 2)
+walkVels :: Prm -> [Double] -> (P2, P2, P2)
+walkVels p s =
+  let l = pa p + pb p
+      c1 = cos (el s 0)
+      s1 = sin (el s 0)
+      vh@(vhx, vhy) = (l * c1 * el s 2, -l * s1 * el s 2)
+  in ((pa p * c1 * el s 2, -(pa p) * s1 * el s 2), vh, (vhx + pb p * cos (el s 1) * el s 3, vhy + pb p * sin (el s 1) * el s 3))
+
+-- 運動エネルギーと位置エネルギー（高さ = 鉛直）：(ke, pe, e)
+walkEnergy :: Prm -> [Double] -> Double -> (Double, Double, Double)
+walkEnergy p s fy =
+  let q = walkPts p s 0 fy
+      (v1, vh, v2) = walkVels p s
+      k2 (x, y) = x * x + y * y
+      ke = 0.5 * (pm p * k2 v1 + pmH p * k2 vh + pm p * k2 v2)
+      pe = grav * (pm p * snd (qM1 q) + pmH p * snd (qHip q) + pm p * snd (qM2 q))
+  in (ke, pe, ke + pe)
+
+keOf :: Prm -> [Double] -> Double
+keOf p s = let (ke, _, _) = walkEnergy p s 0 in ke
+
+data Which = WAll | WM1 | WM2
+
+-- 点 (px, py) まわりの角運動量（全体 / 支える脚の質量 / 振る脚の質量）
+angMom :: Prm -> [Double] -> Double -> Double -> Double -> Double -> Which -> Double
+angMom p s fx fy px py which =
+  let q = walkPts p s fx fy
+      (v1, vh, v2) = walkVels p s
+      cr (rx, ry) (ux, uy) mm = mm * ((rx - px) * uy - (ry - py) * ux)
+  in case which of
+       WAll -> cr (qM1 q) v1 (pm p) + cr (qHip q) vh (pmH p) + cr (qM2 q) v2 (pm p)
+       WM1 -> cr (qM1 q) v1 (pm p)
+       WM2 -> cr (qM2 q) v2 (pm p)
+
+-- ★ 足が着く瞬間（衝突）：脚の役目が入れかわる。①新しい足まわりの全体の角運動量 ②腰まわりの、後ろ脚の角運動量 が保存される
+impactMap :: Prm -> [Double] -> [Double]
+impactMap p s =
+  let pre = walkPts p s 0 0
+      (f2x, f2y) = qFoot2 pre
+      (hx, hy) = qHip pre
+      qn0 = negate (el s 1)
+      qn1 = negate (el s 0)
+      h1 = angMom p s 0 0 f2x f2y WAll
+      h2 = angMom p s 0 0 hx hy WM1
+      colOf (w0, w1) = let t = [qn0, qn1, w0, w1] in (angMom p t f2x f2y f2x f2y WAll, angMom p t f2x f2y hx hy WM2)
+      (c10, c11) = colOf (1, 0)
+      (c20, c21) = colOf (0, 1)
+      det = c10 * c21 - c20 * c11
+  in [qn0, qn1, (h1 * c21 - c20 * h2) / det, (c10 * h2 - h1 * c11) / det]
+
+strikeGap :: Prm -> [Double] -> Double         -- 0 になると両足が坂の上（足が着く）
+strikeGap p s = el s 0 - el s 1 - 2 * pSlope p
+
+-- 1 歩ぶん（dt）進める。足が着いたら、その瞬間を二分法で探して衝突させる
+advance :: Prm -> Double -> Walk -> (Ev, Walk)
+advance p dt k =
+  let st = kSt k
+      f = walkDeriv p
+      n = rk4 f st dt
+      (ev0, k1) =
+        if el n 0 - pSlope p > 0.05 && strikeGap p st < 0 && strikeGap p n >= 0
+          then let bis (lo, hi) _ = let mid = (lo + hi) / 2 in if strikeGap p (rk4 f st mid) < 0 then (mid, hi) else (lo, mid)
+                   (_, hi') = foldl' bis (0, dt) [1 .. 30 :: Int]
+                   pre = rk4 f st hi'
+                   q = walkPts p pre (kFx k) (kFy k)
+                   ke0 = keOf p pre
+                   (f2x, f2y) = qFoot2 q
+                   st' = impactMap p pre
+               in (EvStep, k { kLens = pushCap 60 (hypot (f2x - kFx k) (f2y - kFy k)) (kLens k), kFx = f2x, kFy = f2y
+                             , kSt = st', kLoss = ke0 - keOf p st', kSteps = kSteps k + 1, kStepT = 0 })
+          else (EvNone, k { kSt = n })
+      k2 = k1 { kStepT = kStepT k1 + dt }
+      bad = abs (el (kSt k2) 0) > 1.25 || not (all isFin (kSt k2)) || kStepT k2 > 3
+  in (if bad then EvFall else ev0, k2)
+
+step :: World -> World
+step w0 =
+  let w = w0 { wFrame = wFrame w0 + 1 }
+      w1 = if not (wFallen w)
+             then let go 0 k = (False, k)
+                      go i k = case advance (wPrm w) simDt k of
+                                 (EvFall, k') -> (True, k')
+                                 (_, k') -> go (i - 1 :: Int) k'
+                      (fell, k8) = go 8 (wWalk w)
+                  in w { wWalk = k8, wFallen = fell, wFallAge = 0 }
+             else if wFallAge w + 1 > fallFrames then restart w else w { wFallAge = wFallAge w + 1 }
+      k = wWalk w1
+      q = walkPts (wPrm w1) (kSt k) (kFx k) (kFy k)
+      (ke, _, _) = walkEnergy (wPrm w1) (kSt k) (kFy k)
+  in if wFrame w1 `mod` 2 == 0 && not (wFallen w1)
+       then w1 { wEnergy = pushCap 400 ke (wEnergy w1), wHip = pushCap 300 (qHip q) (wHip w1) }
+       else w1
+
+draw :: Env -> World -> Picture
+draw env w = view env
+  [ hudTitle env "Passive walking: no motors, just a slope, gravity and leg shape"
+      ("Up/Down slope " ++ fmtN deg 1 ++ " deg   Left/Right leg mass position (from hip) " ++ fmtN (pb p) 2 ++ " m   M hip mass "
+       ++ jsNum (pmH p) ++ " kg (legs " ++ jsNum (pm p) ++ " kg)   Space push   R restart")
+  -- ---- 歩く様子（腰が画面の中央に来るように動かす）
+  , Color (rgba255 214 206 192 255) (Polygon [ (tx gx0', ty (gyOf gx0')), (tx gx1', ty (gyOf gx1')), (tx gx1', envH env), (tx gx0', envH env) ])
+  , Color (col dimc) (Pictures [ lineW 1 (tx xx, ty (gyOf xx)) (tx xx - 8, ty (gyOf xx) + 10)
+                               | j <- [0 .. 400 :: Int], let xx = i2d (ceiling (gx0' * 2) :: Int) / 2 + 0.5 * i2d j, xx < gx1' ])
+  , Color (colA 90 steel) (polyline 2 [ (tx x, ty y) | (x, y) <- wHip w ])
+  , Color (col ink) (lineW 7 (pt (qFoot q)) (pt (qHip q)))
+  , Color (col orng) (lineW 7 (pt (qHip q)) (pt (qFoot2 q)))
+  , Color (col ink) (uncurry circleAt (pt (qM1 q)) (10 + f2 (pm p) * 1.6))
+  , Color (col orng) (uncurry circleAt (pt (qM2 q)) (10 + f2 (pm p) * 1.6))
+  , Color (col steel) (uncurry circleAt (pt (qHip q)) (14 + f2 (pmH p) * 1.4))
+  , say (if wFallen w then "Fell! (again in 3 s)" else show (kSteps k) ++ " steps") 30 (envH env - 70) 18 (col ink)
+  , note "Black = stance leg, orange = swing leg. No motor in any joint" 30 (envH env - 44) dimc 14
+  -- ---- グラフ：1 歩ごとの歩幅と、エネルギー
+  , plotAxes g1 "step (last 60)" "Step length (m): repeats = periodic gait" [0, 20, 40, 60] [0, 0.3, 0.6, 0.9]
+  , Color (col orng) (Pictures [ circleAt (gX g1 (i2d i)) (gY g1 v) 6 | (i, v) <- zip [0 :: Int ..] (kLens k) ])
+  , plotAxes g2 "time (last 13 s)" "Kinetic energy (J): up downhill, drops at impact" [] [0, 20, 40]
+  , drawCurve g2 (wEnergy w) steel 2
+  , note "Gain downhill = loss at impact -> the gait repeats" px (gy g2 + gh g2 + 56) dimc 14
+  , note ("KE lost at the last impact: " ++ fmtN (kLoss k) 2 ++ " J") px (gy g2 + gh g2 + 82) ink 14
+  , drawSelfTest env (wTest w) ]
+  where
+    p = wPrm w
+    k = wWalk w
+    deg = pSlope p * 180 / pi
+    q = walkPts p (kSt k) (kFx k) (kFy k)
+    (hx, hy) = qHip q
+    sc = min 230 (realToFrac (envH env) * 0.33) :: Double
+    vx = realToFrac (envW env) * 0.3 :: Double
+    vy = realToFrac (envH env) * 0.42 :: Double
+    tx xx = f2 (vx + (xx - hx) * sc)
+    ty yy = f2 (vy - (yy - hy + 0.55) * sc)
+    pt (x, y) = (tx x, ty y)
+    gx0' = hx - vx / sc
+    gx1' = hx + (realToFrac (envW env) * 0.56 - vx) / sc
+    gyOf xx = negate xx * tan (pSlope p)
+    px = envW env * 0.6
+    pw = envW env - px - 40
+    g1 = G px 120 pw (envH env * 0.26) 0 60 0 0.9
+    g2 = G px (gy g1 + gh g1 + 80) pw (envH env * 0.22) 0 400 0 40
+
+event :: Env -> Event -> World -> IO World
+event _ ev w = pure $ case ev of
+  EventKey (SpecialKey KeyUp) Down _ _ -> setP p { pSlope = min (9 * pi / 180) (pSlope p + 0.5 * pi / 180) }
+  EventKey (SpecialKey KeyDown) Down _ _ -> setP p { pSlope = max 0 (pSlope p - 0.5 * pi / 180) }
+  EventKey (SpecialKey KeyRight) Down _ _ -> let b = min 0.8 (i2d (jsRound ((pb p + 0.1) * 10)) / 10) in setP p { pb = b, pa = legL - b }
+  EventKey (SpecialKey KeyLeft) Down _ _ -> let b = max 0.2 (i2d (jsRound ((pb p - 0.1) * 10)) / 10) in setP p { pb = b, pa = legL - b }
+  EventKey (SpecialKey KeySpace) Down _ _
+    | not (wFallen w) -> let k = wWalk w in w { wWalk = k { kSt = modifyAt 3 (+ 0.6) (kSt k) } }   -- 振る脚を前へ押す
+  EventKey (Char c) Down _ _
+    | c == 'm' || c == 'M' -> setP p { pmH = if pmH p == 10 then 20 else if pmH p == 20 then 2 else 10 }
+    | c == 'r' || c == 'R' -> restart w
+  _ -> w
+  where
+    p = wPrm w
+    setP p' = w { wPrm = p' }
+
+-- ---------- やってみよう ----------
+-- 1. ↑ で坂を 4° にすると、歩幅のグラフが 2 つの値を交互にとる（2 歩でひとまわり）。5° では？
+-- 2. ↓ で 0°（平ら）にすると何歩で止まる？ エネルギーはどこへ消えた？
+-- 3. ← で脚の質量を腰に近づける（b = 0.3）と、1° でも歩ける。体のかたちが歩きやすさを変える
+-- 4. M で腰を軽く（2 kg）すると？ 歩く途中でスペースを押して、立ち直れるか見よう
+
+-- ---- 自己テスト
+selfTest :: [(String, Bool)]
+selfTest =
+  [ ("足が着くまでの間（0.1 秒）、全エネルギーは保存（ルンゲ–クッタ、相対誤差 < 1e-6）", abs (eOf s100 - e0) / abs e0 < 1e-6)
+  , ("質量行列 M(q) は正定値（どの姿勢でも加速度が 1 つに決まる）", okM)
+  , ("衝突：新しい足まわりの角運動量が前後で同じ", near (angMom p pre 0 0 f2x f2y WAll) (angMom p post f2x f2y f2x f2y WAll) 1e-9)
+  , ("衝突：運動エネルギーは必ず減る（" ++ fmtN (keOf p pre) 2 ++ " → " ++ fmtN (keOf p post) 2 ++ " J）", keOf p post < keOf p pre)
+  , ("衝突のあとも両足が坂の上（脚の役目が入れかわるだけ）", near (strikeGap p post) (strikeGap p pre) 1e-12)
+  , ("3° の坂：1 歩（約 " ++ fmtN (i2d n * simDt) 2 ++ " 秒）でもとの状態にもどる = くり返し歩ける（誤差 < 1e-3）", ev == EvStep && maxAbsDiffV (kSt kEnd) gait0 < 1e-3)
+  , ("1 歩で坂を下りて得るエネルギー " ++ fmtN drop' 2 ++ " J = 衝突で失う運動エネルギー " ++ fmtN (kLoss kEnd) 2 ++ " J（1% 以内）", abs (drop' - kLoss kEnd) / kLoss kEnd < 0.01) ]
+  where
+    p = prm0
+    s0 = [0.2, -0.1, -1.0, 0.5]
+    eOf s = let (_, _, e) = walkEnergy p s 0 in e
+    e0 = eOf s0
+    s100 = iterate (\s -> rk4 (walkDeriv p) s 0.001) s0 !! 100
+    okM = and [ a > 0 && a * d - b * b > 0
+              | kk <- [0 .. 19 :: Int]
+              , let th = -1 + 0.1 * i2d kk
+                    l = pa p + pb p
+                    a = pmH p * l * l + pm p * pa p * pa p + pm p * l * l
+                    d = pm p * pb p * pb p
+                    b = pm p * l * pb p * cos th ]
+    pre = [0.3234, 0.2186, 1.2, 0.3]
+    post = impactMap p pre
+    (f2x, f2y) = qFoot2 (walkPts p pre 0 0)
+    -- 足が着くか転ぶまで進める
+    run !i k = let (e, k') = advance p simDt k in if e == EvStep || e == EvFall || i + 1 >= 2000 then (e, i + 1, k') else run (i + 1) k'
+    (ev, n, kEnd) = run (0 :: Int) walk0
+    drop' = headOr 0 (kLens kEnd) * sin (pSlope p) * grav * (pmH p + 2 * pm p)
+
+-- ==================================================
+-- ここから下は「フィジカル AI の道具」（中身は読まなくても OK。消さないでね）
+-- 座標は p5.js 版と同じ（左上が原点、y は下向き）。view で gloss の座標に直して描く
+-- 計算は Double（倍精度）、描くときだけ Float にする
+-- 乱数は p5.js 版と同じ mulberry32 の 1 本の列。R の計算の中で rnd を呼んだ順に引く
+-- ==================================================
+-- ---- 色と小さな道具（工房の朝：明るい灰色の作業台、信号のオレンジ = 行動・命令、鋼の青 = 知覚・センサ）
+type RGB = (Float, Float, Float)
+
+bgc, ink, orng, steel, teal, plum, gold, crim, dimc, panelc, linec, okc :: RGB
+bgc = (236, 233, 227)                         -- 背景（あたたかい明るい灰色）
+ink = (34, 36, 42)                            -- 文字（濃い墨色）
+orng = (226, 100, 28)                         -- 信号のオレンジ（行動・命令）
+steel = (44, 98, 150)                         -- 鋼の青（知覚・センサ）
+teal = (20, 130, 112)
+plum = (132, 72, 156)
+gold = (184, 134, 10)
+crim = (200, 50, 60)
+dimc = (112, 108, 102)
+panelc = (224, 220, 212)
+linec = (184, 178, 168)
+okc = (34, 136, 70)
+
+col :: RGB -> Color
+col (r, g, b) = makeColorI (c8 r) (c8 g) (c8 b) 255
+
+colA :: Float -> RGB -> Color                 -- 透明度 0〜255
+colA a (r, g, b) = makeColorI (c8 r) (c8 g) (c8 b) (c8 a)
+
+c8 :: Float -> Int
+c8 v = if isNaN v then 0 else max 0 (min 255 (round v))
+
+-- clampv(v, a, b)：はさむ（NaN なら a に戻す）
+clampv :: Double -> Double -> Double -> Double
+clampv v a b = if v < a then a else if v > b then b else if isNaN v then a else v
+
+clampF' :: Float -> Float -> Float -> Float
+clampF' v a b = if v < a then a else if v > b then b else if isNaN v then a else v
+
+sumOf :: [Double] -> Double                   -- 左から順に足す（JavaScript の for と同じ順番）
+sumOf = foldl' (+) 0
+
+isFin :: Double -> Bool
+isFin v = not (isNaN v || isInfinite v)
+
+f2 :: Double -> Float                         -- 描くときの Float（NaN は 0）
+f2 v = if isFin v then realToFrac v else 0
+
+i2f :: Int -> Float
+i2f = fromIntegral
+
+i2d :: Int -> Double
+i2d = fromIntegral
+
+-- JavaScript の Math.round（.5 は大きいほうへ）と Math.floor
+jsRound :: Double -> Int
+jsRound v = floorI (v + 0.5)
+
+floorI :: Double -> Int
+floorI v = if isNaN v || isInfinite v then 0 else floor (clampv v (-1e15) 1e15)
+
+-- Math.max・Math.min と同じく NaN が混じったら NaN
+maxN, minN :: Double -> Double -> Double
+maxN a b = if isNaN a || isNaN b then 0 / 0 else max a b
+minN a b = if isNaN a || isNaN b then 0 / 0 else min a b
+
+-- JavaScript の a % b（小数でもちょうど。符号は a と同じ）
+jsMod :: Double -> Double -> Double
+jsMod a b
+  | not (isFin a) || isNaN b || b == 0 = 0 / 0
+  | isInfinite b = a
+  | abs a < abs b = a
+  | otherwise = let ra = toRational a
+                    rb = toRational b
+                    q = truncate (ra / rb) :: Integer
+                in fromRational (ra - rb * fromIntegral q)
+
+-- 角度を −π〜π に（p5.js 版の wrapPi と同じ計算）
+wrapPi :: Double -> Double
+wrapPi a = let m = jsMod (a + pi) (2 * pi)
+               m' = if m < 0 then m + 2 * pi else m
+           in m' - pi
+
+-- Math.hypot(a, b, …)（JavaScript エンジンと同じ計算：最大で割ってから足す）
+hypotJs :: [Double] -> Double
+hypotJs xs
+  | any isInfinite xs = 1 / 0
+  | any isNaN xs = 0 / 0
+  | mx == 0 = 0
+  | otherwise = sqrt s * mx
+  where
+    mx = foldl' (\m v -> let a = abs v in if a > m then a else m) 0 xs
+    (s, _) = foldl' (\(sm, c) v -> let n = abs v / mx
+                                       su = n * n - c
+                                       p = sm + su
+                                   in (p, (p - sm) - su)) (0, 0) xs
+
+hypot :: Double -> Double -> Double
+hypot a b = hypotJs [a, b]
+
+-- リストの i 番目（なければ d）
+at' :: [a] -> Int -> a -> a
+at' xs i d = if i < 0 then d else case drop i xs of
+  (x : _) -> x
+  [] -> d
+
+headOr :: a -> [a] -> a
+headOr d xs = case xs of
+  (x : _) -> x
+  [] -> d
+
+lastOr :: a -> [a] -> a
+lastOr d xs = if null xs then d else last xs
+
+maxOr :: Ord a => a -> [a] -> a
+maxOr d xs = if null xs then d else maximum xs
+
+minOr :: Ord a => a -> [a] -> a
+minOr d xs = if null xs then d else minimum xs
+
+-- リストの i 番目を f で変える
+modifyAt :: Int -> (a -> a) -> [a] -> [a]
+modifyAt i f xs = [if k == i then f x else x | (k, x) <- zip [0 ..] xs]
+
+setAt :: Int -> a -> [a] -> [a]
+setAt i v = modifyAt i (const v)
+
+-- 長さ n までに（古いものから捨てる。p5.js 版の push → shift）
+pushCap :: Int -> a -> [a] -> [a]
+pushCap n v xs = let ys = xs ++ [v] in if length ys > n then drop (length ys - n) ys else ys
+
+zip4' :: [a] -> [b] -> [c] -> [d] -> [(a, b, c, d)]
+zip4' (a : as) (b : bs) (c : cs) (d : ds) = (a, b, c, d) : zip4' as bs cs ds
+zip4' _ _ _ _ = []
+
+zipWith4' :: (a -> b -> c -> d -> e) -> [a] -> [b] -> [c] -> [d] -> [e]
+zipWith4' f as bs cs ds = [ f a b c d | (a, b, c, d) <- zip4' as bs cs ds ]
+
+forceL :: [Double] -> [Double]
+forceL xs = foldl' (flip seq) () xs `seq` xs
+
+-- 最初にいちばん大きい値の番号（同点なら小さい番号）
+argMax :: [Double] -> Int
+argMax xs = fst (foldl' (\(bi, bv) (i, v) -> if v > bv then (i, v) else (bi, bv)) (0, headOr 0 xs) (zip [0 ..] xs))
+
+-- 数を書く（p5.js 版の fmtN：toFixed(d)、"-0.00" は "0.00" に。∞ は画面では inf）
+fmtN :: Double -> Int -> String
+fmtN v d
+  | isNaN v = "?"
+  | isInfinite v = if v > 0 then "∞" else "−∞"
+  | otherwise = (if v < 0 && n > 0 then "-" else "") ++ fixedDigits n d
+  where n = floor (toRational (abs v) * 10 ^ d + 1 / 2) :: Integer
+
+fixedDigits :: Integer -> Int -> String
+fixedDigits n d =
+  let ds = show n
+      padded = replicate (d + 1 - length ds) '0' ++ ds
+      (ip, fp) = splitAt (length padded - d) padded
+  in if d > 0 then ip ++ "." ++ fp else ip
+
+-- v.toFixed(d) そのまま（−0.0000 も残す）
+toFixed :: Double -> Int -> String
+toFixed v d
+  | not (isFin v) = jsNum v
+  | otherwise = (if v < 0 then "-" else "") ++ fixedDigits (floor (toRational (abs v) * 10 ^ d + 1 / 2)) d
+
+-- v.toExponential(d)（例 6.7e-9）
+toExpN :: Int -> Double -> String
+toExpN d v
+  | not (isFin v) = jsNum v
+  | v == 0 = "0" ++ (if d > 0 then "." ++ replicate d '0' else "") ++ "e+0"
+  | otherwise =
+      let a = toRational (abs v)
+          top = 10 ^ (d + 1) :: Integer
+          e0 = floor (logBase 10 (abs v)) :: Int
+          pick e = (floor (a / (10 ^^ (e - d)) + 1 / 2) :: Integer, e)
+          (n1, e1) = let (n, e) = pick e0 in if n >= top then pick (e0 + 1) else if n < top `div` 10 then pick (e0 - 1) else (n, e)
+          (n2, e2) = if n1 >= top then (n1 `div` 10, e1 + 1) else (n1, e1)
+          ds = show n2
+      in (if v < 0 then "-" else "") ++ take 1 ds ++ (if d > 0 then "." ++ drop 1 ds else "") ++ "e" ++ (if e2 >= 0 then "+" else "-") ++ show (abs e2)
+
+-- JavaScript の数の書き方（String(v)：いちばん短い 10 進数）
+jsNum :: Double -> String
+jsNum v
+  | isNaN v = "NaN"
+  | isInfinite v = if v > 0 then "Infinity" else "-Infinity"
+  | v == 0 = "0"
+  | v < 0 = '-' : jsNum (negate v)
+  | otherwise =
+      let (ds0, e) = floatToDigits 10 v
+          ds = concatMap show ds0
+          k = length ds
+      in if e >= k && e <= 21 then ds ++ replicate (e - k) '0'
+         else if e > 0 && e <= 21 then take e ds ++ "." ++ drop e ds
+         else if e > -6 && e <= 0 then "0." ++ replicate (negate e) '0' ++ ds
+         else take 1 ds ++ (if k > 1 then "." ++ drop 1 ds else "") ++ "e" ++ (if e - 1 >= 0 then "+" else "-") ++ show (abs (e - 1))
+
+-- +v.toPrecision(k)（有効数字 k 桁に丸めた数）と、その書き方（目盛りの数）
+roundPrec :: Int -> Double -> Double
+roundPrec k v
+  | not (isFin v) || v == 0 = 0
+  | otherwise =
+      let a = toRational (abs v)
+          e0 = floor (logBase 10 (abs v)) :: Int
+          top = 10 ^ k :: Integer
+          pick e = (floor (a / (10 ^^ (e - k + 1)) + 1 / 2) :: Integer, e)
+          (n1, e1) = let (n, e) = pick e0 in if n >= top then pick (e0 + 1) else if n < top `div` 10 then pick (e0 - 1) else (n, e)
+          (n2, e2) = if n1 >= top then (n1 `div` 10, e1 + 1) else (n1, e1)
+          r = fromRational (fromIntegral n2 * 10 ^^ (e2 - k + 1)) :: Double
+      in if v < 0 then negate r else r
+
+precN :: Int -> Double -> String
+precN k = jsNum . roundPrec k
+
+-- ---- 種つきの乱数（同じ種なら毎回同じ列 → 実験をくり返せる。p5.js 版の mulberry32 と同じ）
+newtype Rng = Rng Word32
+
+rndOut :: Word32 -> Double
+rndOut a =
+  let t1 = (a `xor` (a `shiftR` 15)) * (a .|. 1)
+      t2 = t1 `xor` (t1 + (t1 `xor` (t1 `shiftR` 7)) * (t1 .|. 61))
+  in fromIntegral (t2 `xor` (t2 `shiftR` 14)) / 4294967296
+
+-- 乱数を順に引く計算（p5.js 版で rnd() を呼ぶ順をそのまま書ける）。状態 = いまの乱数の列
+newtype R a = R { runR :: Rng -> (a, Rng) }
+
+instance Functor R where
+  fmap f (R g) = R (\s -> case g s of (a, !s') -> (f a, s'))
+instance Applicative R where
+  pure a = R (\s -> (a, s))
+  R f <*> R g = R (\s -> case f s of (h, !s1) -> case g s1 of (a, !s2) -> (h a, s2))
+instance Monad R where
+  R g >>= k = R (\s -> case g s of (a, !s1) -> runR (k a) s1)
+
+-- seedRng(s)：列を種 s から始め直す（0 なら 1）
+seedRng :: Int -> R ()
+seedRng s = R (\_ -> ((), rngOf s))
+
+rngOf :: Int -> Rng
+rngOf s = let w = fromIntegral s :: Word32 in Rng (if w == 0 then 1 else w)
+
+-- 種 s から始めて結果だけ
+withSeed :: Int -> R a -> a
+withSeed s m = fst (runR m (rngOf s))
+
+-- 乱数の列 g で計算して、(結果, 進んだ列)
+runWith :: Rng -> R a -> (a, Rng)
+runWith g m = runR m g
+
+rnd :: R Double                               -- 0〜1 の一様乱数
+rnd = R (\(Rng s) -> let a = s + 0x6d2b79f5 in (rndOut a, Rng a))
+
+rndInt :: Int -> Int -> R Int                 -- a〜b の整数
+rndInt a b = do u <- rnd; pure (a + floor (u * i2d (b - a + 1)))
+
+-- 標準正規分布（ボックス-ミュラー、u = 1 − rnd() なので log(0) にならない）
+randn :: R Double
+randn = do
+  u0 <- rnd
+  v <- rnd
+  let u = 1 - u0
+  pure (sqrt (-2 * log u) * cos (2 * pi * v))
+
+-- 確率 p !! i で i を返す（rnd() を 1 回だけ引く）
+sampleFrom :: [Double] -> R Int
+sampleFrom p = do
+  u0 <- rnd
+  let u = u0 * sumOf p
+      go _ _ [] = length p - 1
+      go i c (v : vs) = let c' = c + v in if u < c' then i else go (i + 1) c' vs
+  pure (go 0 0 p)
+
+-- n 回くり返して結果を順に集める（1 回ずつ状態を進める）
+replicateR :: Int -> R a -> R [a]
+replicateR n m = go n []
+  where go k acc = if k <= 0 then pure (reverse acc) else do { !x <- m; go (k - 1) (x : acc) }
+
+-- 乱数を使う左たたみ込み（JavaScript の for で状態を書きかえていく計算）
+foldlR :: (b -> a -> R b) -> b -> [a] -> R b
+foldlR f = go
+  where go !acc [] = pure acc
+        go !acc (x : xs) = f acc x >>= \a -> go a xs
+
+-- ---- 行列の道具（行列 = 行のリスト）。同次変換 T = [[R, t], [0, 1]]
+type Mat = [[Double]]
+
+eyeM :: Int -> Mat
+eyeM n = [ [ if i == j then 1 else 0 | j <- [0 .. n - 1] ] | i <- [0 .. n - 1] ]
+
+matMul :: Mat -> Mat -> Mat
+matMul a b = let bt = transposeM b in [ [ foldl' (+) 0 (zipWith (*) r c) | c <- bt ] | r <- a ]
+
+matVec :: Mat -> [Double] -> [Double]
+matVec a v = [ foldl' (+) 0 (zipWith (*) r v) | r <- a ]
+
+transposeM :: Mat -> Mat
+transposeM a = case a of
+  [] -> []
+  (r0 : _) -> [ [ at' r j 0 | r <- a ] | j <- [0 .. length r0 - 1] ]
+
+det3 :: Mat -> Double
+det3 m = let e i j = at' (at' m i []) j 0
+         in e 0 0 * (e 1 1 * e 2 2 - e 1 2 * e 2 1) - e 0 1 * (e 1 0 * e 2 2 - e 1 2 * e 2 0) + e 0 2 * (e 1 0 * e 2 1 - e 1 1 * e 2 0)
+
+-- 2 つの行列のいちばん大きなずれ（NaN が混じれば NaN）
+maxAbsDiffM :: Mat -> Mat -> Double
+maxAbsDiffM a b = foldl' maxN 0 (zipWith maxAbsDiffV a b)
+
+maxAbsDiffV :: [Double] -> [Double] -> Double
+maxAbsDiffV a b = foldl' (\d (x, y) -> maxN d (abs (x - y))) 0 (zip a b)
+
+orthoErr :: Mat -> Double                     -- |RᵀR − I| の最大
+orthoErr m = maxAbsDiffM (matMul (transposeM m) m) (eyeM (length m))
+
+se2 :: Double -> Double -> Double -> Mat       -- 2D の同次変換（回転 th、平行移動 (x, y)）
+se2 x y th = let c = cos th; s = sin th in [[c, -s, x], [s, c, y], [0, 0, 1]]
+
+-- 剛体の同次変換の逆：[[Rᵀ, −Rᵀ t], [0, 1]]（2D でも 3D でも）
+rigidInv :: Mat -> Mat
+rigidInv m =
+  let n = length m - 1
+      e i j = at' (at' m i []) j 0
+      row i = [ e j i | j <- [0 .. n - 1] ] ++ [foldl' (\acc j -> acc - e j i * e j n) 0 [0 .. n - 1]]
+  in [ row i | i <- [0 .. n - 1] ] ++ [replicate n 0 ++ [1]]
+
+applyT :: Mat -> [Double] -> [Double]         -- 点 p に同次変換をかける
+applyT m p = take (length p) (matVec m (p ++ [1]))
+
+-- ---- 物理の道具
+-- ★ 4 次のルンゲ–クッタ：x' = f(x) を dt だけ進める
+rk4 :: ([Double] -> [Double]) -> [Double] -> Double -> [Double]
+rk4 f x dt =
+  let k1 = f x
+      k2 = f (zipWith (\v k -> v + 0.5 * dt * k) x k1)
+      k3 = f (zipWith (\v k -> v + 0.5 * dt * k) x k2)
+      k4 = f (zipWith (\v k -> v + dt * k) x k3)
+  in forceL (zipWith (\v (a, b, c, d) -> v + (dt / 6) * (a + 2 * b + 2 * c + d)) x (zip4' k1 k2 k3 k4))
+
+-- 遅れの箱：n 回前に入れた値が出てくる
+data Lag a = Lag { lagBuf :: Seq.Seq a, lagK :: !Int }
+
+lagNew :: Int -> a -> Lag a
+lagNew n v0 = Lag (Seq.replicate (max 1 (n + 1)) v0) 0
+
+-- 値 v を入れて、(出てきた値, 新しい箱)
+lagPush :: Lag a -> a -> (a, Lag a)
+lagPush (Lag buf k) v =
+  let buf' = Seq.update k v buf
+      k' = (k + 1) `mod` Seq.length buf'
+  in (Seq.index buf' k', Lag buf' k')
+
+-- ---- グラフの道具：G { 左上 x y, 幅 w, 高さ h, x の範囲 x0〜x1, y の範囲 y0〜y1 }
+data G = G { gx, gy, gw, gh :: !Float, gx0, gx1, gy0, gy1 :: !Double }
+
+gX :: G -> Double -> Float
+gX g v = gx g + f2 (clampv ((v - gx0 g) / (gx1 g - gx0 g)) (-0.02) 1.02) * gw g
+
+gY :: G -> Double -> Float
+gY g v = gy g + gh g - f2 (clampv ((v - gy0 g) / (gy1 g - gy0 g)) (-0.02) 1.02) * gh g
+
+-- 枠と目盛り（目盛りの数は有効数字 4 桁）、x 軸と y 軸の名前
+plotAxes :: G -> String -> String -> [Double] -> [Double] -> Picture
+plotAxes g xl yl xt yt = Pictures
+  [ Color (col linec) (frameTL 1 (gx g) (gy g) (gw g) (gh g))
+  , Pictures [ sayT (precN 4 v) (gX g v) (gy g + gh g + 4) 14 (col dimc) True | v <- xt ]
+  , Pictures [ sayRM (precN 4 v) (gx g - 5) (gY g v) 14 (col dimc) | v <- yt ]
+  , sayR xl (gx g + gw g) (gy g + gh g + 34) 14 (col ink)
+  , say yl (gx g) (gy g - 8) 14 (col ink) ]
+
+-- 点が 2 つ以上あるときだけ折れ線を描く（太さ w）
+polyline :: Float -> [(Float, Float)] -> Picture
+polyline w pts = case pts of
+  (_ : _ : _) -> thickPath w pts
+  _ -> Blank
+
+-- arr !! i を x = i に。長いときは間引いて 600 点まで
+drawCurve :: G -> [Double] -> RGB -> Float -> Picture
+drawCurve g arr c sw = drawCurveX g arr c sw i2d
+
+-- arr !! i を x = xOf i に
+drawCurveX :: G -> [Double] -> RGB -> Float -> (Int -> Double) -> Picture
+drawCurveX g arr c sw xOf =
+  let n = length arr
+      stride = max 1 ((n + 599) `div` 600)
+      pts = [ (gX g (xOf i), gY g v) | (i, v) <- zip [0 ..] arr, i `mod` stride == 0, isFin v ]
+  in Color (col c) (polyline sw pts)
+
+-- 凡例：items = [(色, 名前)]
+legend :: Float -> Float -> [(RGB, String)] -> Picture
+legend x y items = Pictures [ Pictures [ Color (col c) (rectTL x (yy - 5) 16 10), sayLM s (x + 22) yy 14 (col ink) ] | (k, (c, s)) <- zip [0 :: Int ..] items, let yy = y + 20 * i2f k ]
+
+-- 矢印（太さ sw、頭の大きさ hs）
+arrowLine :: Float -> Color -> (Float, Float) -> (Float, Float) -> Float -> Picture
+arrowLine sw c (x1, y1) (x2, y2) hs =
+  let l0 = hyp (x2 - x1) (y2 - y1)
+      l = if l0 == 0 then 1 else l0
+      ux = (x2 - x1) / l
+      uy = (y2 - y1) / l
+  in Color c (Pictures [ lineW sw (x1, y1) (x2 - ux * hs * 0.6, y2 - uy * hs * 0.6)
+                       , Polygon [(x2, y2), (x2 - ux * hs - uy * hs * 0.5, y2 - uy * hs + ux * hs * 0.5), (x2 - ux * hs + uy * hs * 0.5, y2 - uy * hs - ux * hs * 0.5)] ])
+
+hyp :: Float -> Float -> Float
+hyp a b = sqrt (a * a + b * b)
+
+-- ---- 画面の道具（p5.js と同じ座標：左上が原点、y は下向き）
+view :: Env -> [Picture] -> Picture
+view env = Translate (negate (envW env) / 2) (envH env / 2) . Scale 1 (-1) . Pictures
+
+-- マウスの位置（p5.js の mouseX, mouseY）
+mouseP :: Env -> (Float, Float)
+mouseP env = toP5 env (envMouse env)
+
+toP5 :: Env -> (Float, Float) -> (Float, Float)
+toP5 env (mx, my) = (mx + envW env / 2, envH env / 2 - my)
+
+-- 画面の文字は ASCII だけ（∞ や − などは近い ASCII に直す）
+asciiText :: String -> String
+asciiText = concatMap f
+  where f c = case c of
+          '∞' -> "inf"; '−' -> "-"; '×' -> "x"; '≈' -> "~"; '≤' -> "<="; '≥' -> ">="; '→' -> "->"; '←' -> "<-"
+          '·' -> "."; '…' -> "..."; '✓' -> "OK"; '✗' -> "x"; 'π' -> "pi"; 'α' -> "a"; 'β' -> "b"; 'θ' -> "th"
+          'ω' -> "w"; 'τ' -> "tau"; 'Δ' -> "d"; '°' -> " deg"; '²' -> "^2"; 'μ' -> "mu"; '±' -> "+-"
+          _ -> [c]
+
+-- 左下が (x, y) の文字（y は文字の下の線 = BASELINE）
+say :: String -> Float -> Float -> Float -> Color -> Picture
+say s x y size c = Translate x y (Scale 1 (-1) (label 0 0 size c (asciiText s)))
+
+-- 中央揃え・右揃えの文字（y は文字の下の線）
+sayC, sayR :: String -> Float -> Float -> Float -> Color -> Picture
+sayC s x y size c = say s (x - textW s size / 2) y size c
+sayR s x y size c = say s (x - textW s size) y size c
+
+-- 上下も中央に（textAlign(CENTER, CENTER)）
+sayM :: String -> Float -> Float -> Float -> Color -> Picture
+sayM s x y size c = sayC s x (y + size * 0.4) size c
+
+-- 左揃え・右揃えで上下は中央（textAlign(LEFT, CENTER)、(RIGHT, CENTER)）
+sayLM, sayRM :: String -> Float -> Float -> Float -> Color -> Picture
+sayLM s x y size c = say s x (y + size * 0.4) size c
+sayRM s x y size c = sayR s x (y + size * 0.4) size c
+
+-- 上が y の文字（textAlign(…, TOP)）。center = True なら中央揃え
+sayT :: String -> Float -> Float -> Float -> Color -> Bool -> Picture
+sayT s x y size c center = (if center then sayC else say) s x (y + size * 0.85) size c
+
+-- p5.js 版の note(s, x, y, 色, 大きさ)：左揃え・BASELINE（大きさは 14 より小さくしない）
+note :: String -> Float -> Float -> RGB -> Float -> Picture
+note s x y c sz = say s x y (max 14 sz) (col c)
+
+textW :: String -> Float -> Float             -- 文字の幅（だいたい）
+textW s size = fromIntegral (length (asciiText s)) * size * 0.72
+
+-- 幅 w に収まるように単語の切れ目で折り返す（単語の間の空白の数はそのまま）
+wrapText :: Float -> Float -> String -> [String]
+wrapText w size s = concatMap wrapLine (lines s)
+  where
+    wrapLine ln = go "" (toks (dropWhile (== ' ') ln))
+    -- (単語, うしろの空白)
+    toks str = case break (== ' ') str of
+      ("", _) -> []
+      (wd, rest) -> let (sp, rest') = span (== ' ') rest in (wd, sp) : toks rest'
+    go cur [] = [cur | not (null cur)]
+    go cur ((wd, sp) : ts) =
+      let cand = cur ++ wd
+      in if null cur || textW cand size <= w then go' cand sp ts else trimR cur : go' wd sp ts
+    go' cur sp ts = if null ts then [cur] else go (cur ++ sp) ts
+    trimR = reverse . dropWhile (== ' ') . reverse
+
+-- 中心 (x, y)、直径 d の円（p5.js の circle）
+circleAt :: Float -> Float -> Float -> Picture
+circleAt x y d = Translate x y (disc (max 0 d / 2))
+
+-- 直径 d、太さ wt の輪
+ringAt :: Float -> Float -> Float -> Float -> Picture
+ringAt x y d wt = Translate x y (ring (max 0 d / 2) wt)
+
+-- 左上が (x, y) の塗りつぶした長方形
+rectTL :: Float -> Float -> Float -> Float -> Picture
+rectTL x y w h = rect (x + w / 2) (y + h / 2) w h
+
+-- 左上が (x, y) の長方形の枠（太さ wt）
+frameTL :: Float -> Float -> Float -> Float -> Float -> Picture
+frameTL wt x y w h = thickPath wt [(x, y), (x + w, y), (x + w, y + h), (x, y + h), (x, y - wt / 2)]
+
+-- 太さ wt の線分
+lineW :: Float -> (Float, Float) -> (Float, Float) -> Picture
+lineW = thickLine
+
+-- 点 (x, y) が長方形 (bx, by, bw, bh) の中か（左上を含み、右下を含まない）
+inBox :: (Float, Float) -> (Float, Float, Float, Float) -> Bool
+inBox (mx, my) (bx, by, bw, bh) = mx >= bx && mx < bx + bw && my >= by && my < by + bh
+
+-- パネル（p5.js 版の角の丸い長方形）
+panelBox :: Float -> Float -> Float -> Float -> Picture
+panelBox x y w h = Color (col panelc) (rectTL x y w h)
+
+-- 左上の見出しと操作の説明（説明は幅に合わせて折り返す）
+hudTitle :: Env -> String -> String -> Picture
+hudTitle env t s = Pictures (say t 30 38 22 (col ink) : [ say ln 30 (62 + 19 * i2f i) 14 (col dimc) | (i, ln) <- zip [0 :: Int ..] (wrapText (envW env - 60) 14 s) ])
+
+-- ---- 自己テストの道具
+near :: Double -> Double -> Double -> Bool
+near a b tol = isFin a && abs (a - b) <= tol
+
+noNaN :: [Double] -> Bool                     -- NaN がない（∞ はよい）
+noNaN = not . any isNaN
+
+-- 結果を端末に出す（テスト中は失敗した項目とまとめの 1 行だけ）
+printSelfTest :: [(String, Bool)] -> IO ()
+printSelfTest rs = do
+  hSetEncoding stdout utf8
+  quiet <- lookupEnv "ART_TEST"
+  let shown = if quiet == Nothing then rs else filter (not . snd) rs
+  mapM_ (\(nm, ok) -> putStrLn ((if ok then "OK    " else "FAIL  ") ++ nm)) shown
+  putStrLn (selfTestLine rs)
+
+selfTestLine :: [(String, Bool)] -> String
+selfTestLine rs = "Self-test " ++ (if all snd rs then "OK " else "FAIL ") ++ show (length (filter snd rs)) ++ " / " ++ show (length rs)
+
+-- 右下に小さく（p5.js 版の drawSelfTest）
+drawSelfTest :: Env -> [(String, Bool)] -> Picture
+drawSelfTest env rs = drawSelfTestAt (envW env - 210) (envH env - 14) rs
+
+drawSelfTestAt :: Float -> Float -> [(String, Bool)] -> Picture
+drawSelfTestAt x y rs = say (selfTestLine rs) x y 14 (if all snd rs then col okc else col crim)
