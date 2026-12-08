@@ -7698,3 +7698,771 @@ executable s80-15
   hs-source-dirs: series80/sketches/15_webcam_safety_zone
   main-is:        Main.hs
   build-depends:  haskell-interactive-art
+
+executable s81-00
+  import:         shared
+  hs-source-dirs: series81/sketches/00_rule_and_chance
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s81-01
+  import:         shared
+  hs-source-dirs: series81/sketches/01_plotter_simulation
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s81-02
+  import:         shared
+  hs-source-dirs: series81/sketches/02_order_to_disorder
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s81-03
+  import:         shared
+  hs-source-dirs: series81/sketches/03_small_disorder
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s81-04
+  import:         shared
+  hs-source-dirs: series81/sketches/04_random_polygons
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s81-05
+  import:         shared
+  hs-source-dirs: series81/sketches/05_instruction_art
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s81-06
+  import:         shared
+  hs-source-dirs: series81/sketches/06_ten_print_maze
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s81-07
+  import:         shared
+  hs-source-dirs: series81/sketches/07_systematic_variations
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s81-08
+  import:         shared
+  hs-source-dirs: series81/sketches/08_recursive_subdivision
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s81-09
+  import:         shared
+  hs-source-dirs: series81/sketches/09_harmonograph
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s81-10
+  import:         shared
+  hs-source-dirs: series81/sketches/10_gear_curves
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s81-11
+  import:         shared
+  hs-source-dirs: series81/sketches/11_moire
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s81-12
+  import:         shared
+  hs-source-dirs: series81/sketches/12_line_relief
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s81-13
+  import:         shared
+  hs-source-dirs: series81/sketches/13_pseudo_script
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s81-14
+  import:         shared
+  hs-source-dirs: series81/sketches/14_chance_music
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s81-15
+  import:         shared
+  hs-source-dirs: series81/sketches/15_webcam_plotter
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s82-00
+  import:         shared
+  hs-source-dirs: series82/sketches/00_white_vs_smooth
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s82-01
+  import:         shared
+  hs-source-dirs: series82/sketches/01_value_noise
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s82-02
+  import:         shared
+  hs-source-dirs: series82/sketches/02_gradient_noise
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s82-03
+  import:         shared
+  hs-source-dirs: series82/sketches/03_fbm_octaves
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s82-04
+  import:         shared
+  hs-source-dirs: series82/sketches/04_noise_landscape
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s82-05
+  import:         shared
+  hs-source-dirs: series82/sketches/05_domain_warping
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s82-06
+  import:         shared
+  hs-source-dirs: series82/sketches/06_ridged_textures
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s82-07
+  import:         shared
+  hs-source-dirs: series82/sketches/07_flow_field
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s82-08
+  import:         shared
+  hs-source-dirs: series82/sketches/08_curl_noise
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s82-09
+  import:         shared
+  hs-source-dirs: series82/sketches/09_even_streamlines
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s82-10
+  import:         shared
+  hs-source-dirs: series82/sketches/10_loop_noise
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s82-11
+  import:         shared
+  hs-source-dirs: series82/sketches/11_blue_noise_poisson
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s82-12
+  import:         shared
+  hs-source-dirs: series82/sketches/12_dithering
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s82-13
+  import:         shared
+  hs-source-dirs: series82/sketches/13_noise_colors
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s82-14
+  import:         shared
+  hs-source-dirs: series82/sketches/14_noise_sound
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s82-15
+  import:         shared
+  hs-source-dirs: series82/sketches/15_webcam_flow
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s83-00
+  import:         shared
+  hs-source-dirs: series83/sketches/00_growth_rules
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s83-01
+  import:         shared
+  hs-source-dirs: series83/sketches/01_eden_growth
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s83-02
+  import:         shared
+  hs-source-dirs: series83/sketches/02_dla
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s83-03
+  import:         shared
+  hs-source-dirs: series83/sketches/03_fractal_dimension
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s83-04
+  import:         shared
+  hs-source-dirs: series83/sketches/04_space_colonization
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s83-05
+  import:         shared
+  hs-source-dirs: series83/sketches/05_hyphae
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s83-06
+  import:         shared
+  hs-source-dirs: series83/sketches/06_crack_growth
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s83-07
+  import:         shared
+  hs-source-dirs: series83/sketches/07_drainage_network
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s83-08
+  import:         shared
+  hs-source-dirs: series83/sketches/08_differential_growth
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s83-09
+  import:         shared
+  hs-source-dirs: series83/sketches/09_cell_division
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s83-10
+  import:         shared
+  hs-source-dirs: series83/sketches/10_circle_packing
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s83-11
+  import:         shared
+  hs-source-dirs: series83/sketches/11_shell_growth
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s83-12
+  import:         shared
+  hs-source-dirs: series83/sketches/12_shape_grammar
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s83-13
+  import:         shared
+  hs-source-dirs: series83/sketches/13_wave_function_collapse
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s83-14
+  import:         shared
+  hs-source-dirs: series83/sketches/14_growth_sound
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s83-15
+  import:         shared
+  hs-source-dirs: series83/sketches/15_webcam_growth
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s84-00
+  import:         shared
+  hs-source-dirs: series84/sketches/00_color_spaces
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s84-01
+  import:         shared
+  hs-source-dirs: series84/sketches/01_perceptual_gradients
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s84-02
+  import:         shared
+  hs-source-dirs: series84/sketches/02_palette_generation
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s84-03
+  import:         shared
+  hs-source-dirs: series84/sketches/03_contrast_and_legibility
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s84-04
+  import:         shared
+  hs-source-dirs: series84/sketches/04_hand_drawn_lines
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s84-05
+  import:         shared
+  hs-source-dirs: series84/sketches/05_hatching
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s84-06
+  import:         shared
+  hs-source-dirs: series84/sketches/06_pen_path_order
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s84-07
+  import:         shared
+  hs-source-dirs: series84/sketches/07_svg_export
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s84-08
+  import:         shared
+  hs-source-dirs: series84/sketches/08_composition_grids
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s84-09
+  import:         shared
+  hs-source-dirs: series84/sketches/09_visual_balance
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s84-10
+  import:         shared
+  hs-source-dirs: series84/sketches/10_density_and_space
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s84-11
+  import:         shared
+  hs-source-dirs: series84/sketches/11_grid_layout
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s84-12
+  import:         shared
+  hs-source-dirs: series84/sketches/12_series_and_variation
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s84-13
+  import:         shared
+  hs-source-dirs: series84/sketches/13_print_resolution
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s84-14
+  import:         shared
+  hs-source-dirs: series84/sketches/14_color_sound
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s84-15
+  import:         shared
+  hs-source-dirs: series84/sketches/15_webcam_palette
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s85-00
+  import:         shared
+  hs-source-dirs: series85/sketches/00_pixel_function
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s85-01
+  import:         shared
+  hs-source-dirs: series85/sketches/01_shaping_functions
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s85-02
+  import:         shared
+  hs-source-dirs: series85/sketches/02_tiling_patterns
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s85-03
+  import:         shared
+  hs-source-dirs: series85/sketches/03_shader_noise
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s85-04
+  import:         shared
+  hs-source-dirs: series85/sketches/04_sdf_2d
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s85-05
+  import:         shared
+  hs-source-dirs: series85/sketches/05_sdf_boolean_smooth
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s85-06
+  import:         shared
+  hs-source-dirs: series85/sketches/06_repetition_symmetry
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s85-07
+  import:         shared
+  hs-source-dirs: series85/sketches/07_metaballs
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s85-08
+  import:         shared
+  hs-source-dirs: series85/sketches/08_sphere_tracing
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s85-09
+  import:         shared
+  hs-source-dirs: series85/sketches/09_lighting_normals
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s85-10
+  import:         shared
+  hs-source-dirs: series85/sketches/10_ao_fog_materials
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s85-11
+  import:         shared
+  hs-source-dirs: series85/sketches/11_raymarch_scene
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s85-12
+  import:         shared
+  hs-source-dirs: series85/sketches/12_fractal_raymarch
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s85-13
+  import:         shared
+  hs-source-dirs: series85/sketches/13_feedback_buffer
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s85-14
+  import:         shared
+  hs-source-dirs: series85/sketches/14_shader_sound
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s85-15
+  import:         shared
+  hs-source-dirs: series85/sketches/15_webcam_shader
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s86-00
+  import:         shared
+  hs-source-dirs: series86/sketches/00_pixels_as_data
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s86-01
+  import:         shared
+  hs-source-dirs: series86/sketches/01_pixel_sorting
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s86-02
+  import:         shared
+  hs-source-dirs: series86/sketches/02_glitch
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s86-03
+  import:         shared
+  hs-source-dirs: series86/sketches/03_halftone
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s86-04
+  import:         shared
+  hs-source-dirs: series86/sketches/04_ascii_art
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s86-05
+  import:         shared
+  hs-source-dirs: series86/sketches/05_continuous_line
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s86-06
+  import:         shared
+  hs-source-dirs: series86/sketches/06_slit_scan
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s86-07
+  import:         shared
+  hs-source-dirs: series86/sketches/07_video_feedback
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s86-08
+  import:         shared
+  hs-source-dirs: series86/sketches/08_color_transfer
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s86-09
+  import:         shared
+  hs-source-dirs: series86/sketches/09_texture_synthesis
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s86-10
+  import:         shared
+  hs-source-dirs: series86/sketches/10_posterize_cutout
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s86-11
+  import:         shared
+  hs-source-dirs: series86/sketches/11_image_particles
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s86-12
+  import:         shared
+  hs-source-dirs: series86/sketches/12_painterly_strokes
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s86-13
+  import:         shared
+  hs-source-dirs: series86/sketches/13_displacement_relief
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s86-14
+  import:         shared
+  hs-source-dirs: series86/sketches/14_image_sonification
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s86-15
+  import:         shared
+  hs-source-dirs: series86/sketches/15_webcam_effects
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s87-00
+  import:         shared
+  hs-source-dirs: series87/sketches/00_parameter_space
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s87-01
+  import:         shared
+  hs-source-dirs: series87/sketches/01_biomorphs
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s87-02
+  import:         shared
+  hs-source-dirs: series87/sketches/02_expression_images
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s87-03
+  import:         shared
+  hs-source-dirs: series87/sketches/03_fitness_vs_taste
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s87-04
+  import:         shared
+  hs-source-dirs: series87/sketches/04_cppn
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s87-05
+  import:         shared
+  hs-source-dirs: series87/sketches/05_cppn_evolution
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s87-06
+  import:         shared
+  hs-source-dirs: series87/sketches/06_map_elites
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s87-07
+  import:         shared
+  hs-source-dirs: series87/sketches/07_genetic_drawing
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s87-08
+  import:         shared
+  hs-source-dirs: series87/sketches/08_neural_ca
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s87-09
+  import:         shared
+  hs-source-dirs: series87/sketches/09_autoencoder_latent
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s87-10
+  import:         shared
+  hs-source-dirs: series87/sketches/10_gan_toy
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s87-11
+  import:         shared
+  hs-source-dirs: series87/sketches/11_gram_texture
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s87-12
+  import:         shared
+  hs-source-dirs: series87/sketches/12_dream_patterns
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s87-13
+  import:         shared
+  hs-source-dirs: series87/sketches/13_lsystem_evolution
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s87-14
+  import:         shared
+  hs-source-dirs: series87/sketches/14_evolved_sound
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s87-15
+  import:         shared
+  hs-source-dirs: series87/sketches/15_webcam_evolution
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s88-00
+  import:         shared
+  hs-source-dirs: series88/sketches/00_ai_art_timeline
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s88-01
+  import:         shared
+  hs-source-dirs: series88/sketches/01_pixel_diffusion
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s88-02
+  import:         shared
+  hs-source-dirs: series88/sketches/02_class_guidance
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s88-03
+  import:         shared
+  hs-source-dirs: series88/sketches/03_text_conditioning
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s88-04
+  import:         shared
+  hs-source-dirs: series88/sketches/04_contrastive_matching
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s88-05
+  import:         shared
+  hs-source-dirs: series88/sketches/05_latent_interpolation
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s88-06
+  import:         shared
+  hs-source-dirs: series88/sketches/06_cross_attention
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s88-07
+  import:         shared
+  hs-source-dirs: series88/sketches/07_edit_and_inpaint
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s88-08
+  import:         shared
+  hs-source-dirs: series88/sketches/08_lora_finetune
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s88-09
+  import:         shared
+  hs-source-dirs: series88/sketches/09_human_ai_cocreation
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s88-10
+  import:         shared
+  hs-source-dirs: series88/sketches/10_dataset_bias
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s88-11
+  import:         shared
+  hs-source-dirs: series88/sketches/11_memorization
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s88-12
+  import:         shared
+  hs-source-dirs: series88/sketches/12_watermark_provenance
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s88-13
+  import:         shared
+  hs-source-dirs: series88/sketches/13_hash_editions
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s88-14
+  import:         shared
+  hs-source-dirs: series88/sketches/14_ai_melody
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s88-15
+  import:         shared
+  hs-source-dirs: series88/sketches/15_webcam_img2img
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
