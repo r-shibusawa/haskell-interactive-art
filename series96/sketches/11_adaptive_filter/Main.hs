@@ -1,0 +1,560 @@
+-- ============================================
+-- 11 適応フィルタ（LMS）─ 心電図（模型、fs = 1000 Hz）に混ざったハムを、電源から取った「参照信号」（同じ周波数の sin と cos）を使って打ち消す。
+-- 出力 e = 入力 − (w1·sin + w2·cos)。重みは 1 サンプルごとに w ← w + 2μ·e·x と少しずつ直す（LMS 法）。ハムの大きさや位相を知らなくても、
+-- 途中で変わっても（5 秒のところで変わる模型）、自動でついていく。μ が小さいと収束がおそく（時定数 ≈ 1/(μ·fs) 秒）、
+-- 大きいと心電図までけずり（幅 ≈ μ·fs/π Hz のノッチと同じ）、μ ≥ 1 では発散する
+-- ↑↓ ステップ幅 μ　スペース 止める／動かす　S 画面を保存（SVG）
+-- ============================================
+{-# LANGUAGE BangPatterns #-}
+module Main (main) where
+
+import Art hiding (Path, noise2, noise3, fbm2)
+import Control.Monad (forM_, when)
+import Data.Bits (shiftR, xor, (.|.))
+import Data.Fixed (mod')
+import Data.List (foldl')
+import qualified Data.Vector.Unboxed as U
+import Data.Word (Word32)
+import Numeric (floatToDigits)
+import System.Environment (lookupEnv)
+import System.IO (hSetEncoding, stdout, utf8)
+
+fs11, dur11, f11, humA11, humB11, tCh11 :: Double
+fs11 = 1000                                   -- ★ サンプリング周波数（Hz）
+dur11 = 10                                    -- ★ 長さ（秒）
+f11 = 50                                      -- ★ ハムの周波数（Hz）
+humA11 = 0.3                                  -- ★ ハムの大きさ（mV）：最初
+humB11 = 0.5                                  -- ★ 変わったあと（位相も 0.7 → 1.9 rad に変わる）
+tCh11 = 5                                     -- ★ 変わる時刻（秒）
+
+mus11 :: [Double]                             -- ★ えらべるステップ幅 μ
+mus11 = [0.0001, 0.0003, 0.001, 0.003, 0.01, 0.03, 0.1, 0.3, 0.9, 1.05]
+
+-- LMS の結果：出力 e、重み w1・w2 の動き、発散したか
+data Fit = Fit { fE, fW1, fW2 :: !(U.Vector Double), fBlown :: !Bool }
+
+data World = World { wMi :: !Int, wRun :: !Bool, wT :: !Double, wFit :: !Fit, wRes, wLearn :: !(U.Vector Double) }
+
+world0 :: World
+world0 = rebuild11 (World 3 True 0 (Fit U.empty U.empty U.empty False) U.empty U.empty)
+
+main :: IO ()
+main = runSketch (sketch "96-11 Adaptive filter (LMS)" world0)
+  { skBack  = col bgC
+  , skStart = \_ -> printSelfTest selfTest >> pure world0
+  , skStep  = \_ dt w -> pure (if wRun w then w { wT = (wT w + realToFrac dt) `mod'` (dur11 - 3) } else w)
+  , skDraw  = draw
+  , skEvent = event }
+
+ecg11, in11 :: U.Vector Double                -- きれいな心電図と、ハムの入った入力
+ecg11 = ecgWave n11 fs11 (beatTimes dur11 72 0.03 11)
+in11 = addHum11 True ecg11
+
+n11 :: Int
+n11 = floorI (fs11 * dur11)
+
+-- ハム = A·sin(2π·F·t + φ) = (A·cos φ)·sin + (A·sin φ)·cos → 正しい重みは (A·cos φ, A·sin φ)。change = 途中で変わるか
+addHum11 :: Bool -> U.Vector Double -> U.Vector Double
+addHum11 change = U.imap (\i c -> let late = change && i2d i >= tCh11 * fs11
+                                  in c + (if late then humB11 else humA11) * sin ((2 * pi * f11 * i2d i) / fs11 + (if late then 1.9 else 0.7)))
+
+idealA, idealB :: (Double, Double)            -- 正しい重み（最初と、変わったあと）
+idealA = (humA11 * cos 0.7, humA11 * sin 0.7)
+idealB = (humB11 * cos 1.9, humB11 * sin 1.9)
+
+-- LMS 法。参照 x = (sin, cos)、出力 e = d − w·x、更新 w ← w + 2μ·e·x。重みと出力は発散しても数におさまるように止める
+lmsRun :: Double -> U.Vector Double -> Fit
+lmsRun mu d = Fit e w1 w2 (U.any big w1 || U.any big w2)
+  where
+    big v = abs v >= 100
+    (e, w1, w2) = U.unzip3 (U.unfoldrExactN (U.length d) step (Delay 0 0 0))
+    step (Delay i a b) =
+      let p = (2 * pi * f11 * i2d i) / fs11
+          x1 = sin p
+          x2 = cos p
+          er = clampv (U.unsafeIndex d i - a * x1 - b * x2) (-1000) 1000
+          a' = clampv (a + 2 * mu * er * x1) (-100) 100
+          b' = clampv (b + 2 * mu * er * x2) (-100) 100
+      in ((er, a', b'), Delay (i + 1) a' b')
+
+-- 「出力 − きれいな心電図」のパワー（mV²）= 残ったハム + けずりすぎ（i0 番目から n 点）
+residPower :: U.Vector Double -> U.Vector Double -> Int -> Int -> Double
+residPower e c i0 n = rmsIn i0 n (U.zipWith (-) e c) ^ (2 :: Int)
+
+powA, powB :: Double                          -- ハムのパワー（最初と、変わったあと）
+powA = humA11 * humA11 / 2
+powB = humB11 * humB11 / 2
+
+rebuild11 :: World -> World
+rebuild11 w = w { wFit = fit, wRes = U.zipWith (\e c -> clampv (e - c) (-1000) 1000) (fE fit) ecg11
+                , wLearn = U.generate (n11 `div` 100) (\k -> 10 * log10 (max 1e-12 (residPower (fE fit) ecg11 (100 * k) 100) / powA)) }   -- 学習曲線：100 ms ごと
+  where fit = lmsRun (muOf w) in11
+
+muOf :: World -> Double
+muOf w = at' mus11 (wMi w) 0.003
+
+draw :: Env -> World -> Picture
+draw env w = view env
+  [ hudTitle env "Adaptive filter (LMS): cancel the hum automatically with a reference signal"
+      ("Up/Down: step size mu = " ++ showNum mu ++ "    Space: stop / go    S: save    fs = " ++ showNum fs11 ++ " Hz, hum " ++ showNum f11 ++ " Hz (at 5 s its size " ++ showNum humA11 ++ " -> " ++ showNum humB11 ++ " mV and phase change: a model)")
+  , plotAxes gA "time (s)" "input: ECG model + hum (mV)" tk [-0.5, 0, 0.5, 1]
+  , drawTrace gA in11 amberC 1.2 i0 nW fs11 t0
+  , plotAxes gB "time (s)" "output e = input - (w1 sin + w2 cos) (mV)   grey = original" tk [-0.5, 0, 0.5, 1]
+  , drawTrace gB ecg11 dimC 1 i0 nW fs11 t0
+  , drawTrace gB (fE fit) greenC 1.5 i0 nW fs11 t0
+  , plotAxes gC "time (s)" "output - original ECG (mV) = hum left + ECG shaved off" tk [-0.4, -0.2, 0, 0.2, 0.4]
+  , drawTrace gC (wRes w) roseC 1.2 i0 nW fs11 t0
+  , if tCh11 > t0 && tCh11 < t0 + 3 then Pictures [ vLine g (col cyanC) 1 tCh11 | g <- [gA, gB, gC] ] else Blank
+  -- 右上：学習曲線
+  , plotAxes gL "time (s)" "learning curve: power left (dB)" [0, 2 .. 10] [-60, -40, -20, 0, 20]
+  , curveXY gL greenC 2 [ ((i2d k + 0.5) * 0.1, v) | (k, v) <- zip [0 ..] (U.toList (wLearn w)) ]
+  , hLine gL (col amberC) 1 (-13)
+  , note "5 % (-13 dB)" (gx gL + gw gL - 125) (gY gL (-13) - 5) amberC
+  , vLine gL (col inkC) 1 t0
+  , vLine gL (col cyanC) 1 tCh11
+  , note "hum changes" (gX gL tCh11 + 4) (gy gL + 16) cyanC
+  -- 右中：重み
+  , plotAxes gW "time (s)" "weights w1 (green), w2 (blue), dashed = true" [0, 2 .. 10] [-0.5, 0, 0.5]
+  , Pictures [ Color (col c) (dashLine 1 (gX gW a, gY gW v) (gX gW b, gY gW v)) | (a, b, (s, k)) <- [(0, tCh11, idealA), (tCh11, dur11, idealB)], (c, v) <- [(greenC, s), (cyanC, k)] ]
+  , drawTrace gW (fW1 fit) greenC 2 0 n11 fs11 0
+  , drawTrace gW (fW2 fit) cyanC 2 0 n11 fs11 0
+  , vLine gW (col inkC) 1 t0
+  -- 数字
+  , notes tx ty 20 inkC
+      [ "time constant ~ 1/(mu fs) = " ++ (if 1 / (mu * fs11) >= 1 then fmtN (1 / (mu * fs11)) 1 ++ " s" else fmtN (1000 / (mu * fs11)) 0 ++ " ms")
+      , "same as a notch of width mu fs/pi = " ++ fmtN (mu * fs11 / pi) 2 ++ " Hz" ]
+  , note ("left: 4-5 s " ++ pct pA ++ ", 9-10 s " ++ pct pB) tx (ty + 42) (if pA < 0.05 && pB < 0.05 then greenC else roseC)
+  , notes tx (ty + 64) 20 verdictC verdict
+  , notes 70 718 20 dimC
+      [ "Stability: with sin and cos of size 1, one update multiplies the error along the reference"
+      , "by (1 - 2 mu) -> 0 < mu < 1. Unlike the notch (07), it follows a hum whose size and phase change,"
+      , "and it does nothing when there is no hum (the weights go to 0)." ]
+  , drawSelfTest env selfTest ]
+  where
+    mu = muOf w
+    fit = wFit w
+    i0 = floorI (wT w * fs11)
+    nW = 3000
+    t0 = i2d i0 / fs11
+    tk = [ i2d (ceilI t0) + k | k <- [0, 1, 2] ]
+    gA = graph 70 125 640 125 t0 (t0 + 3) (-0.9) 1.6
+    gB = graph 70 315 640 125 t0 (t0 + 3) (-0.9) 1.6
+    gC = graph 70 505 640 125 t0 (t0 + 3) (-0.4) 0.4
+    gL = graph 800 125 420 190 0 dur11 (-70) 30
+    gW = graph 800 395 420 165 0 dur11 (-0.6) 0.6
+    pA = residPower (fE fit) ecg11 4000 1000 / powA
+    pB = residPower (fE fit) ecg11 9000 1000 / powB
+    tx = 800
+    ty = 618
+    pct v = if v >= 10 then "over 1000 %" else fmtN (100 * v) (if v < 0.001 then 3 else 1) ++ " %"
+    (verdictC, verdict)
+      | fBlown fit = (roseC, ["diverges: with mu >= 1 each update", "makes it worse (stopped at +-100)"])
+      | mu <= 0.0003 = (amberC, ["mu is small: 10 s is not enough"])
+      | mu >= 0.1 = (roseC, ["mu is large: fast, but it also shaves", "the ECG around 50 Hz"])
+      | otherwise = (greenC, ["good mu: catches up in a few seconds,", "the ECG is almost untouched"])
+
+event :: Env -> Event -> World -> IO World
+event env ev w = case keyOf ev of
+  Just KU -> pure (rebuild11 w { wMi = min (length mus11 - 1) (wMi w + 1) })
+  Just KD -> pure (rebuild11 w { wMi = max 0 (wMi w - 1) })
+  Just (KC ' ') -> pure w { wRun = not (wRun w) }
+  Just (KC 's') -> saveSvg "adaptive_filter" env (draw env w) >> pure w
+  _ -> pure w
+
+-- ---------- やってみよう ----------
+-- 1. μ を 0.0001 から順に上げよう。学習曲線が −13 dB（5 %）の線を切るまでの時間はどう変わる？ 時定数の式と合う？
+-- 2. μ = 0.3 と 0.9 では、ハムは消えるのに「出力 − もとの心電図」が大きい。何が起きている？（ノッチの幅の数字を見よう）
+-- 3. μ = 1.05 にすると？ 重みのグラフはどうなる？
+-- 4. 5 秒でハムが変わったあと、重み w1、w2 は新しい正しい値（点線）に何秒で着く？ 07 の固定のノッチならどうなっただろう
+-- 5. ★ f11 を 60 にしても動く？（参照信号もいっしょに 60 Hz になる）
+
+-- ---- 自己テスト
+selfTest :: [(String, Bool)]
+selfTest =
+  [ ("μ = 0.01：最初のハムのパワー（" ++ fmtN p0 2 ++ " 倍 = そのまま）に対し、収束後（8〜10 秒）の残りは 5 % 未満（" ++ toExpN 1 (100 * pEnd) ++ " %）", near p0 1 0.02 && pEnd < 0.05 && pEnd >= 0)
+  , ("重みは正しい値 (A·cos φ, A·sin φ) = (" ++ fmtN (fst idealA) 3 ++ ", " ++ fmtN (snd idealA) 3 ++ ") に収束する（μ = 0.001、差 < 0.01 mV）", arrives r3 idealA 0.01)
+  , ("時定数 ≈ 1/μ サンプル：1/μ 回の更新で重みの誤差が 1/e = 0.37 倍（μ = 0.001 で " ++ fmtN (we 0.001) 3 ++ "、μ = 0.01 で " ++ fmtN (we 0.01) 3 ++ "、± 0.05）", near (we 0.001) (exp (-1)) 0.05 && near (we 0.01) (exp (-1)) 0.05)
+  , ("ハムだけの入力なら完全に打ち消す（μ = 0.9 でも安定、残り < 1e-12）", not (fBlown q9) && residPower (fE q9) zero 8000 2000 / powA < 1e-12)
+  , ("μ = 1.05（> 1）では発散する。それでも数は有限のまま（NaN や ∞ にならない）", fBlown qb && all (U.all isFin) [fE qb, fW1 qb, fW2 qb] && rmsIn 8000 2000 (fE qb) > 10 * humA11)
+  , ("μ が大きいほど心電図をけずる：収束後の「出力 − もと」のパワーは μ = 0.1 のほうが μ = 0.001 の 100 倍以上", pBig > 100 * pSmall && pSmall > 0)
+  , ("ノッチと同じはたらき：μ = 0.01 のとき、" ++ showNum f11 ++ " + μ·fs/(2π) Hz の正弦波は 0.707 倍になる（測った値 " ++ fmtN gEdge 3 ++ "、± 0.03）", near gEdge (sqrt 0.5) 0.03)
+  , ("5 秒でハムが変わると残りが一度大きくなり（" ++ fmtN pJump 2 ++ " 倍）、また 5 % 未満にもどる", pJump > 0.5 && residPower (fE rc) ecg11 9000 1000 / powB < 0.05 && arrives rc idealB 0.02) ]
+  where
+    steady = addHum11 False ecg11             -- ハムが途中で変わらない入力
+    zero = U.replicate n11 0
+    pure' = addHum11 False zero               -- ハムだけの入力
+    r = lmsRun 0.01 steady
+    p0 = residPower steady ecg11 0 1000 / powA
+    pEnd = residPower (fE r) ecg11 8000 2000 / powA
+    r3 = lmsRun 0.001 steady
+    arrives f (a, b) tol = near (ix (fW1 f) (n11 - 1)) a tol && near (ix (fW2 f) (n11 - 1)) b tol
+    we mu = let q = lmsRun mu pure'; k = jsRound (1 / mu) - 1 in hypot (ix (fW1 q) k - fst idealA) (ix (fW2 q) k - snd idealA) / humA11
+    q9 = lmsRun 0.9 pure'
+    qb = lmsRun 1.05 pure'
+    pBig = residPower (fE (lmsRun 0.1 steady)) ecg11 8000 2000
+    pSmall = residPower (fE r3) ecg11 8000 2000
+    bw = 0.01 * fs11 / pi
+    tone = U.generate 20000 (\i -> sin ((2 * pi * (f11 + bw / 2) * i2d i) / fs11))
+    gEdge = rmsIn 10000 10000 (fE (lmsRun 0.01 tone)) / rmsIn 10000 10000 tone
+    rc = lmsRun 0.01 in11
+    pJump = residPower (fE rc) ecg11 5000 20 / powA
+
+-- ==================================================
+-- ここから下は「生体信号の道具」（中身は読まなくても OK。消さないでね）
+-- 座標は p5.js 版と同じ（左上が原点、y は下向き）。view で gloss の座標に直して描く。計算は Double、描くときだけ Float
+-- ==================================================
+-- ---- 色と小さな道具（計測器の画面：暗い緑の地、蛍光の緑の波形、こはく色の合図）
+type RGB = (Float, Float, Float)
+
+bgC :: RGB
+bgC = (9, 20, 16)                             -- 背景
+
+inkC :: RGB
+inkC = (228, 238, 231)                        -- 文字
+
+greenC :: RGB
+greenC = (84, 232, 142)
+
+amberC :: RGB
+amberC = (255, 186, 66)
+
+cyanC :: RGB
+cyanC = (102, 204, 238)
+
+roseC :: RGB
+roseC = (255, 112, 104)
+
+dimC :: RGB
+dimC = (146, 168, 156)
+
+panelC :: RGB
+panelC = (14, 30, 24)
+
+lineC :: RGB
+lineC = (44, 74, 62)
+
+col :: RGB -> Color
+col = colA 255
+
+colA :: Float -> RGB -> Color                 -- 透明度 0〜255
+colA a (r, g, b) = makeColorI (c8 r) (c8 g) (c8 b) (c8 a)
+
+c8 :: Float -> Int
+c8 v = if isNaN v then 0 else max 0 (min 255 (round v))
+
+-- はさむ（NaN なら a に戻す）
+clampv :: Double -> Double -> Double -> Double
+clampv v a b = if isNaN v then a else if v < a then a else if v > b then b else v
+
+isFin :: Double -> Bool
+isFin v = not (isNaN v || isInfinite v)
+
+d2f :: Double -> Float                        -- 描くときの Float（NaN・∞ は 0）
+d2f v = if isFin v then realToFrac v else 0
+
+i2d :: Int -> Double
+i2d = fromIntegral
+
+i2f :: Int -> Float
+i2f = fromIntegral
+
+floorI :: Double -> Int
+floorI v = floor (clampv v (-1e15) 1e15)
+
+ceilI :: Double -> Int
+ceilI v = ceiling (clampv v (-1e15) 1e15)
+
+-- JavaScript の Math.round（.5 は大きいほうへ）
+jsRound :: Double -> Int
+jsRound v = floorI (v + 0.5)
+
+log10 :: Double -> Double
+log10 v = logBase 10 v
+
+hypot :: Double -> Double -> Double
+hypot a b = sqrt (a * a + b * b)
+
+-- リストの i 番目（なければ d）
+at' :: [a] -> Int -> a -> a
+at' xs i d = if i < 0 then d else case drop i xs of
+  (x : _) -> x
+  [] -> d
+
+-- 配列の i 番目（なければ 0）
+ix :: U.Vector Double -> Int -> Double
+ix v k = if k >= 0 && k < U.length v then U.unsafeIndex v k else 0
+
+-- 数を書く（小数 d 桁。"-0.00" は "0.00" に）
+fmtN :: Double -> Int -> String
+fmtN v d
+  | isNaN v = "?"
+  | isInfinite v = if v > 0 then "∞" else "−∞"
+  | otherwise = (if v < 0 && n > 0 then "-" else "") ++ (if d > 0 then ip ++ "." ++ fp else ip)
+  where
+    n = floor (toRational (abs v) * 10 ^ d + 1 / 2) :: Integer
+    ds = show n
+    padded = replicate (d + 1 - length ds) '0' ++ ds
+    (ip, fp) = splitAt (length padded - d) padded
+
+-- 仮数と指数で書く（例 6.7e-9。JavaScript の v.toExponential(d)）
+toExpN :: Int -> Double -> String
+toExpN d v
+  | not (isFin v) || v == 0 = fmtN v d
+  | otherwise = (if v < 0 then "-" else "") ++ take 1 ds ++ (if d > 0 then "." ++ drop 1 ds else "") ++ "e" ++ (if e >= 0 then "+" else "-") ++ show (abs e)
+  where
+    (n, e) = digitsOf (d + 1) v
+    ds = show n
+
+-- 有効数字 k 桁の整数 n と 10 の指数 e（|v| ≈ n × 10^(e − k + 1)）
+digitsOf :: Int -> Double -> (Integer, Int)
+digitsOf k v
+  | n1 >= top = (n1 `div` 10, e1 + 1)
+  | otherwise = (n1, e1)
+  where
+    a = toRational (abs v)
+    top = 10 ^ k :: Integer
+    pick e = (floor (a / (10 ^^ (e - k + 1)) + 1 / 2) :: Integer, e)
+    e0 = floor (logBase 10 (abs v)) :: Int
+    (n1, e1) = case pick e0 of
+      (n, e) | n >= top -> pick (e + 1)
+             | n < top `div` 10 -> pick (e - 1)
+             | otherwise -> (n, e)
+
+-- 有効数字 k 桁に丸めた数（JavaScript の +v.toPrecision(k)）
+roundPrec :: Int -> Double -> Double
+roundPrec k v
+  | not (isFin v) || v == 0 = 0
+  | otherwise = let (n, e) = digitsOf k v in signum v * fromRational (fromIntegral n * 10 ^^ (e - k + 1))
+
+-- いちばん短い 10 進数で書く（JavaScript の String(v)）
+showNum :: Double -> String
+showNum v
+  | not (isFin v) = fmtN v 0
+  | v == 0 = "0"
+  | v < 0 = '-' : showNum (negate v)
+  | e >= k && e <= 21 = ds ++ replicate (e - k) '0'
+  | e > 0 && e <= 21 = take e ds ++ "." ++ drop e ds
+  | e > -6 && e <= 0 = "0." ++ replicate (negate e) '0' ++ ds
+  | otherwise = take 1 ds ++ (if k > 1 then "." ++ drop 1 ds else "") ++ "e" ++ (if e > 0 then "+" else "-") ++ show (abs (e - 1))
+  where
+    (ds0, e) = floatToDigits 10 v
+    ds = concatMap show ds0
+    k = length ds
+
+-- ---- 種つきの乱数（mulberry32。同じ種なら毎回同じ列 → 同じ信号・同じ雑音をくり返せる。p5.js 版と同じ列）
+-- 状態は 32 ビットの数で、1 回引くごとに決まった数 rngStep だけ進む。だから k 回先の値へ直接とべる
+rngStep :: Word32
+rngStep = 0x6d2b79f5
+
+seedOf :: Int -> Word32                       -- 種 s → はじめの状態（0 なら 1）
+seedOf s = let w = fromIntegral s in if w == 0 then 1 else w
+
+uniAt :: Word32 -> Int -> Double              -- 状態 s から k 番目（0 から数える）の 0〜1 の一様乱数
+uniAt s k =
+  let a = s + rngStep * fromIntegral (k + 1)
+      t1 = (a `xor` (a `shiftR` 15)) * (a .|. 1)
+      t2 = t1 `xor` (t1 + (t1 `xor` (t1 `shiftR` 7)) * (t1 .|. 61))
+  in fromIntegral (t2 `xor` (t2 `shiftR` 14)) / 4294967296
+
+-- 状態 s から k 番目の標準正規乱数（ボックス–ミュラー法。1 つに一様乱数を 2 つ使う）
+gaussAt :: Word32 -> Int -> Double
+gaussAt s k = sqrt (-2 * log (1 - uniAt s (2 * k))) * cos (2 * pi * uniAt s (2 * k + 1))
+
+-- 乱数を順に引く計算（p5.js 版で rnd() を呼ぶ順をそのまま書ける）
+newtype R a = R { runR :: Word32 -> (a, Word32) }
+
+instance Functor R where
+  fmap f (R g) = R (\s -> case g s of (a, !s') -> (f a, s'))
+
+instance Applicative R where
+  pure a = R (\s -> (a, s))
+  R f <*> R g = R (\s -> case f s of (h, !s1) -> case g s1 of (a, !s2) -> (h a, s2))
+
+instance Monad R where
+  R g >>= k = R (\s -> case g s of (a, !s1) -> runR (k a) s1)
+
+withSeed :: Int -> R a -> a                   -- 種 s から始めて結果だけ
+withSeed s m = fst (runR m (seedOf s))
+
+randn :: R Double                             -- 標準正規乱数
+randn = R (\s -> (gaussAt s 0, s + 2 * rngStep))
+
+-- ---- 合成の心電図（模型）：1 拍 = P・Q・R・S・T の 5 つの山（ガウス関数）の和。高さは mV、時刻は R 波の頂点から（秒）
+ecgBumps :: [(Double, Double, Double)]        -- (高さ, 中心, 幅 σ)
+ecgBumps = [(0.15, -0.20, 0.025), (-0.10, -0.040, 0.010), (1.00, 0, 0.011), (-0.20, 0.035, 0.012), (0.30, 0.25, 0.045)]
+
+ecgBeat :: Double -> Double
+ecgBeat dt = foldl' (\v (a, c, s) -> let u = (dt - c) / s in if u > -6 && u < 6 then v + a * exp (-0.5 * u * u) else v) 0 ecgBumps
+
+-- R 波の時刻の列（秒）。jitter = 間隔のゆらぎ（割合）。最初の拍は 0.5 秒
+beatTimes :: Double -> Double -> Double -> Int -> [Double]
+beatTimes dur bpm jitter seed = withSeed seed (go 0.5)
+  where go t | t < dur - 0.45 = do
+                 z <- randn
+                 rest <- go (t + (60 / bpm) * (1 + jitter * clampv z (-2.5) 2.5))
+                 pure (t : rest)
+             | otherwise = pure []
+
+ecgWave :: Int -> Double -> [Double] -> U.Vector Double   -- サンプリング周波数 fs で n 点（mV）
+ecgWave n fs beats = U.accum (+) (U.replicate n 0)
+  [ (i, ecgBeat (i2d i / fs - tb)) | tb <- beats, i <- [max 0 (ceilI ((tb - 0.4) * fs)) .. min (n - 1) (floorI ((tb + 0.6) * fs))] ]
+
+-- ---- 2 次の IIR フィルタ（バイカッド）。係数は RBJ の式。y[n] = b0·x[n] + b1·x[n−1] + b2·x[n−2] − a1·y[n−1] − a2·y[n−2]
+data Delay = Delay !Int !Double !Double       -- 次の番号と、2 つの記憶
+
+-- ---- 大きさをはかる道具
+rmsOf :: U.Vector Double -> Double
+rmsOf a = if U.null a then 0 else sqrt (U.foldl' (\s v -> s + v * v) 0 a / i2d (U.length a))
+
+rmsIn :: Int -> Int -> U.Vector Double -> Double   -- i0 番目から n 点だけの RMS
+rmsIn i0 n = rmsOf . U.take n . U.drop i0
+
+-- ---- グラフの道具：G = 左上 (gx, gy)、幅 gw、高さ gh、横の範囲 gx0〜gx1、たての範囲 gy0〜gy1、横・たてを対数にするか
+data G = G { gx, gy, gw, gh :: !Float, gx0, gx1, gy0, gy1 :: !Double, glx, gly :: !Bool }
+
+graph :: Float -> Float -> Float -> Float -> Double -> Double -> Double -> Double -> G
+graph x y w h x0 x1 y0 y1 = G x y w h x0 x1 y0 y1 False False
+
+unitPos :: Bool -> Double -> Double -> Double -> Float
+unitPos lg v a b = d2f (clampv (if lg then log (max v 1e-300 / a) / log (b / a) else (v - a) / (b - a)) (-0.02) 1.02)
+
+gX, gY :: G -> Double -> Float
+gX g v = gx g + unitPos (glx g) v (gx0 g) (gx1 g) * gw g
+gY g v = gy g + gh g - unitPos (gly g) v (gy0 g) (gy1 g) * gh g
+
+-- 枠・目もりの線・数字・軸の名前（単位つき）
+plotAxes :: G -> String -> String -> [Double] -> [Double] -> Picture
+plotAxes g xl yl xt yt = Pictures [plotPanel g xt yt, plotNames g xl yl xt yt]
+
+plotPanel :: G -> [Double] -> [Double] -> Picture
+plotPanel g xt yt = Pictures
+  [ Color (col panelC) (rectTL (gx g) (gy g) (gw g) (gh g))
+  , Pictures [ vLine g (colA 130 lineC) 1 v | v <- xt ]
+  , Pictures [ hLine g (colA 130 lineC) 1 v | v <- yt ]
+  , Color (col lineC) (frameTL 1 (gx g) (gy g) (gw g) (gh g)) ]
+
+plotNames :: G -> String -> String -> [Double] -> [Double] -> Picture
+plotNames g xl yl xt yt = Pictures
+  [ Pictures [ sayC (tick v) (gX g v) (gy g + gh g + 20) 14 (col dimC) | v <- xt ]
+  , Pictures [ sayR (tick v) (gx g - 6) (gY g v + 5) 14 (col dimC) | v <- yt ]
+  , sayR xl (gx g + gw g) (gy g + gh g + 37) 14 (col inkC)
+  , say yl (gx g) (gy g - 8) 14 (col inkC) ]
+  where tick = showNum . roundPrec 4
+
+-- 値 v の位置に、枠いっぱいのたて線・横線
+vLine, hLine :: G -> Color -> Float -> Double -> Picture
+vLine g c sw v = Color c (lineW sw (gX g v, gy g) (gX g v, gy g + gh g))
+hLine g c sw v = Color c (lineW sw (gx g, gY g v) (gx g + gw g, gY g v))
+
+-- 折れ線。gloss の Line は細いので、太さ w のかわりに少しずつずらして重ねる（線分ごとに四角を作るより軽い）
+polyline :: Float -> [(Float, Float)] -> Picture
+polyline w pts = case pts of
+  (_ : _ : _) -> Pictures [ Translate dx dy (Line pts) | (dx, dy) <- shifts ]
+  _ -> Blank
+  where shifts | w <= 1.2 = [(0, 0)]
+               | w <= 1.7 = [(0, 0), (0.4, 0.6)]
+               | otherwise = [(-0.5, -0.5), (0.5, -0.5), (0.5, 0.5), (-0.5, 0.5)]
+
+-- (横の値, たての値) の列を折れ線に
+curveXY :: G -> RGB -> Float -> [(Double, Double)] -> Picture
+curveXY g c sw ps = Color (col c) (polyline sw [ (gX g x, gY g y) | (x, y) <- ps, isFin y ])
+
+-- 波形：arr[i0 .. i0+n) を、時刻 t0 + k/fs の位置に。点が多いときは画面の 1 列ごとに最小と最大を描く（とがった山を落とさない）
+drawTrace :: G -> U.Vector Double -> RGB -> Float -> Int -> Int -> Double -> Double -> Picture
+drawTrace g arr c sw i0 n0 fs t0 = Color (col c) (polyline sw (go 0))
+  where
+    n = max 0 (min n0 (U.length arr - i0))
+    per = max 1 (floor (i2f n / (gw g * 1.5))) :: Int
+    go k | k >= n = []
+         | per == 1 = (x, gY g (U.unsafeIndex arr (i0 + k))) : go (k + 1)
+         | otherwise = (x, gY g lo) : (x, gY g hi) : go (k + per)
+      where
+        x = gX g (t0 + i2d k / fs)
+        part = U.slice (i0 + k) (min per (n - k)) arr
+        lo = U.foldl' min (1 / 0) part
+        hi = U.foldl' max (-1 / 0) part
+
+-- ---- 画面の道具（p5.js と同じ座標：左上が原点、y は下向き）
+view :: Env -> [Picture] -> Picture
+view env ps = Translate (negate (envW env) / 2) (envH env / 2) (Scale 1 (-1) (Pictures (Color (col bgC) (rectTL 0 0 (envW env) (envH env)) : ps)))
+
+-- 押されたキー（文字は小文字にそろえる。スペースは ' '）
+data K = KC Char | KU | KD | KL | KR deriving Eq
+
+keyOf :: Event -> Maybe K
+keyOf ev = case ev of
+  EventKey (Char c) Down _ _ -> Just (KC (if c >= 'A' && c <= 'Z' then toEnum (fromEnum c + 32) else c))
+  EventKey (SpecialKey k) Down _ _ -> case k of
+    KeySpace -> Just (KC ' ')
+    KeyUp -> Just KU
+    KeyDown -> Just KD
+    KeyLeft -> Just KL
+    KeyRight -> Just KR
+    _ -> Nothing
+  _ -> Nothing
+
+-- 画面の文字は ASCII だけ
+asciiText :: String -> String
+asciiText = concatMap (\c -> case c of { '∞' -> "inf"; '−' -> "-"; 'µ' -> "u"; _ -> [c] })
+
+-- 左下が (x, y) の文字（y は文字の下の線）。中央揃えと右揃え
+say, sayC, sayR :: String -> Float -> Float -> Float -> Color -> Picture
+say s x y size c = Translate x y (Scale 1 (-1) (label 0 0 size c (asciiText s)))
+sayC s x y size c = say s (x - textW s size / 2) y size c
+sayR s x y size c = say s (x - textW s size) y size c
+
+textW :: String -> Float -> Float             -- 文字の幅（だいたい）
+textW s size = i2f (length (asciiText s)) * size * 0.72
+
+note :: String -> Float -> Float -> RGB -> Picture          -- 説明の文字（大きさ 14）
+note s x y c = say s x y 14 (col c)
+
+notes :: Float -> Float -> Float -> RGB -> [String] -> Picture -- 何行かの説明（行の間隔 lead）
+notes x y lead c ls = Pictures [ note s x (y + lead * i2f i) c | (i, s) <- zip [0 ..] ls ]
+
+-- 左上の見出しと操作の説明（幅に合わせて単語の切れ目で折り返す）
+hudTitle :: Env -> String -> String -> Picture
+hudTitle env t s = Pictures [say t 30 36 20 (col inkC), notes 30 60 18 dimC (wrapText (envW env - 60) s)]
+
+wrapText :: Float -> String -> [String]
+wrapText w = go "" . words
+  where
+    go cur [] = [cur | not (null cur)]
+    go cur (wd : ws)
+      | null cur = go wd ws
+      | textW (cur ++ " " ++ wd) 14 <= w = go (cur ++ " " ++ wd) ws
+      | otherwise = cur : go wd ws
+
+rectTL :: Float -> Float -> Float -> Float -> Picture   -- 左上が (x, y) の塗りつぶした長方形
+rectTL x y w h = rect (x + w / 2) (y + h / 2) w h
+
+frameTL :: Float -> Float -> Float -> Float -> Float -> Picture   -- 左上が (x, y) の長方形の枠（太さ wt）
+frameTL wt x y w h = Pictures [ lineW wt p q | (p, q) <- zip ps (drop 1 ps) ]
+  where ps = [(x, y), (x + w, y), (x + w, y + h), (x, y + h), (x, y)]
+
+lineW :: Float -> (Float, Float) -> (Float, Float) -> Picture     -- 太さ wt の線分（1 以下は細い線）
+lineW wt a b = if wt <= 1 then Line [a, b] else thickLine wt a b
+
+dashLine :: Float -> (Float, Float) -> (Float, Float) -> Picture  -- 点線（線 5、すき間 5）
+dashLine wt (x1, y1) (x2, y2) = Pictures [ lineW wt (p s) (p (min l (s + 5))) | l > 0, s <- takeWhile (< l) (iterate (+ 10) 0) ]
+  where
+    l = dist2 (x1, y1) (x2, y2)
+    p s = (x1 + (x2 - x1) * s / l, y1 + (y2 - y1) * s / l)
+
+-- ---- 自己テストの道具
+near :: Double -> Double -> Double -> Bool    -- a と b の差が tol 以内
+near a b tol = isFin a && abs (a - b) <= tol
+
+-- 結果を端末に出す（テストモードでは失敗した項目とまとめの 1 行だけ）
+printSelfTest :: [(String, Bool)] -> IO ()
+printSelfTest rs = do
+  hSetEncoding stdout utf8
+  quiet <- lookupEnv "ART_TEST"
+  forM_ rs $ \(nm, ok) -> when (quiet == Nothing || not ok) (putStrLn ((if ok then "OK    " else "FAIL  ") ++ nm))
+  putStrLn (selfTestLine rs)
+
+selfTestLine :: [(String, Bool)] -> String
+selfTestLine rs = "Self-test " ++ (if all snd rs then "OK " else "FAIL ") ++ show (length (filter snd rs)) ++ " / " ++ show (length rs)
+
+drawSelfTest :: Env -> [(String, Bool)] -> Picture   -- 右下に小さく
+drawSelfTest env rs = say (selfTestLine rs) (envW env - 210) (envH env - 14) 14 (col (if all snd rs then greenC else roseC))

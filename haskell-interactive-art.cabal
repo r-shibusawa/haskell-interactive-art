@@ -9138,3 +9138,771 @@ executable s95-15
   hs-source-dirs: series95/sketches/15_check_it_yourself
   main-is:        Main.hs
   build-depends:  haskell-interactive-art
+
+executable s96-00
+  import:         shared
+  hs-source-dirs: series96/sketches/00_biosignal_map
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s96-01
+  import:         shared
+  hs-source-dirs: series96/sketches/01_electrode_and_skin
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s96-02
+  import:         shared
+  hs-source-dirs: series96/sketches/02_differential_amplifier
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s96-03
+  import:         shared
+  hs-source-dirs: series96/sketches/03_noise_zoo
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s96-04
+  import:         shared
+  hs-source-dirs: series96/sketches/04_sampling_rate
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s96-05
+  import:         shared
+  hs-source-dirs: series96/sketches/05_quantization_bits
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s96-06
+  import:         shared
+  hs-source-dirs: series96/sketches/06_highpass_lowpass
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s96-07
+  import:         shared
+  hs-source-dirs: series96/sketches/07_notch_filter
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s96-08
+  import:         shared
+  hs-source-dirs: series96/sketches/08_average_or_median
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s96-09
+  import:         shared
+  hs-source-dirs: series96/sketches/09_ensemble_averaging
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s96-10
+  import:         shared
+  hs-source-dirs: series96/sketches/10_peak_detection
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s96-11
+  import:         shared
+  hs-source-dirs: series96/sketches/11_adaptive_filter
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s96-12
+  import:         shared
+  hs-source-dirs: series96/sketches/12_spectrum_and_spectrogram
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s96-13
+  import:         shared
+  hs-source-dirs: series96/sketches/13_features_and_decision
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s96-14
+  import:         shared
+  hs-source-dirs: series96/sketches/14_listen_to_signals
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s96-15
+  import:         shared
+  hs-source-dirs: series96/sketches/15_webcam_pulse
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s97-00
+  import:         shared
+  hs-source-dirs: series97/sketches/00_cardiac_action_potential
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s97-01
+  import:         shared
+  hs-source-dirs: series97/sketches/01_conduction_system
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s97-02
+  import:         shared
+  hs-source-dirs: series97/sketches/02_heart_vector_and_leads
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s97-03
+  import:         shared
+  hs-source-dirs: series97/sketches/03_build_an_ecg
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s97-04
+  import:         shared
+  hs-source-dirs: series97/sketches/04_qrs_detector
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s97-05
+  import:         shared
+  hs-source-dirs: series97/sketches/05_heart_rate_variability
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s97-06
+  import:         shared
+  hs-source-dirs: series97/sketches/06_hrv_spectrum
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s97-07
+  import:         shared
+  hs-source-dirs: series97/sketches/07_rhythm_models
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s97-08
+  import:         shared
+  hs-source-dirs: series97/sketches/08_excitable_sheet
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s97-09
+  import:         shared
+  hs-source-dirs: series97/sketches/09_reentry_spiral
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s97-10
+  import:         shared
+  hs-source-dirs: series97/sketches/10_demand_pacemaker
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s97-11
+  import:         shared
+  hs-source-dirs: series97/sketches/11_windkessel
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s97-12
+  import:         shared
+  hs-source-dirs: series97/sketches/12_pulse_wave_velocity
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s97-13
+  import:         shared
+  hs-source-dirs: series97/sketches/13_pulse_oximeter
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s97-14
+  import:         shared
+  hs-source-dirs: series97/sketches/14_heart_sounds
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s97-15
+  import:         shared
+  hs-source-dirs: series97/sketches/15_blood_pressure_cuff
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s98-00
+  import:         shared
+  hs-source-dirs: series98/sketches/00_nernst_potential
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s98-01
+  import:         shared
+  hs-source-dirs: series98/sketches/01_resting_potential_ghk
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s98-02
+  import:         shared
+  hs-source-dirs: series98/sketches/02_membrane_rc
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s98-03
+  import:         shared
+  hs-source-dirs: series98/sketches/03_cable_decay
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s98-04
+  import:         shared
+  hs-source-dirs: series98/sketches/04_hodgkin_huxley
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s98-05
+  import:         shared
+  hs-source-dirs: series98/sketches/05_threshold_and_refractory
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s98-06
+  import:         shared
+  hs-source-dirs: series98/sketches/06_firing_rate_curve
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s98-07
+  import:         shared
+  hs-source-dirs: series98/sketches/07_phase_plane
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s98-08
+  import:         shared
+  hs-source-dirs: series98/sketches/08_conduction_and_myelin
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s98-09
+  import:         shared
+  hs-source-dirs: series98/sketches/09_synaptic_potentials
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s98-10
+  import:         shared
+  hs-source-dirs: series98/sketches/10_spike_train_statistics
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s98-11
+  import:         shared
+  hs-source-dirs: series98/sketches/11_tuning_curve
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s98-12
+  import:         shared
+  hs-source-dirs: series98/sketches/12_population_code
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s98-13
+  import:         shared
+  hs-source-dirs: series98/sketches/13_spike_sorting
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s98-14
+  import:         shared
+  hs-source-dirs: series98/sketches/14_listen_to_spikes
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s98-15
+  import:         shared
+  hs-source-dirs: series98/sketches/15_spike_timing_plasticity
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s99-00
+  import:         shared
+  hs-source-dirs: series99/sketches/00_brain_rhythms
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s99-01
+  import:         shared
+  hs-source-dirs: series99/sketches/01_dipole_to_scalp
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s99-02
+  import:         shared
+  hs-source-dirs: series99/sketches/02_reference_and_montage
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s99-03
+  import:         shared
+  hs-source-dirs: series99/sketches/03_blink_artifact
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s99-04
+  import:         shared
+  hs-source-dirs: series99/sketches/04_band_power
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s99-05
+  import:         shared
+  hs-source-dirs: series99/sketches/05_alpha_blocking
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s99-06
+  import:         shared
+  hs-source-dirs: series99/sketches/06_event_related_potential
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s99-07
+  import:         shared
+  hs-source-dirs: series99/sketches/07_ssvep
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s99-08
+  import:         shared
+  hs-source-dirs: series99/sketches/08_phase_synchrony
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s99-09
+  import:         shared
+  hs-source-dirs: series99/sketches/09_ica_unmixing
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s99-10
+  import:         shared
+  hs-source-dirs: series99/sketches/10_inverse_problem
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s99-11
+  import:         shared
+  hs-source-dirs: series99/sketches/11_sleep_stages
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s99-12
+  import:         shared
+  hs-source-dirs: series99/sketches/12_fnirs_two_wavelengths
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s99-13
+  import:         shared
+  hs-source-dirs: series99/sketches/13_bold_response
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s99-14
+  import:         shared
+  hs-source-dirs: series99/sketches/14_neurofeedback_tone
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s99-15
+  import:         shared
+  hs-source-dirs: series99/sketches/15_scalp_map
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s100-00
+  import:         shared
+  hs-source-dirs: series100/sketches/00_motor_unit
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s100-01
+  import:         shared
+  hs-source-dirs: series100/sketches/01_recruitment
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s100-02
+  import:         shared
+  hs-source-dirs: series100/sketches/02_emg_from_units
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s100-03
+  import:         shared
+  hs-source-dirs: series100/sketches/03_emg_envelope
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s100-04
+  import:         shared
+  hs-source-dirs: series100/sketches/04_twitch_and_tetanus
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s100-05
+  import:         shared
+  hs-source-dirs: series100/sketches/05_force_length_velocity
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s100-06
+  import:         shared
+  hs-source-dirs: series100/sketches/06_hill_model
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s100-07
+  import:         shared
+  hs-source-dirs: series100/sketches/07_fatigue
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s100-08
+  import:         shared
+  hs-source-dirs: series100/sketches/08_joint_lever
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s100-09
+  import:         shared
+  hs-source-dirs: series100/sketches/09_antagonist_stiffness
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s100-10
+  import:         shared
+  hs-source-dirs: series100/sketches/10_stretch_reflex
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s100-11
+  import:         shared
+  hs-source-dirs: series100/sketches/11_minimum_jerk
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s100-12
+  import:         shared
+  hs-source-dirs: series100/sketches/12_gait_analysis
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s100-13
+  import:         shared
+  hs-source-dirs: series100/sketches/13_posture_sway
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s100-14
+  import:         shared
+  hs-source-dirs: series100/sketches/14_myoelectric_hand
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s100-15
+  import:         shared
+  hs-source-dirs: series100/sketches/15_webcam_motion
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s101-00
+  import:         shared
+  hs-source-dirs: series101/sketches/00_transduction
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s101-01
+  import:         shared
+  hs-source-dirs: series101/sketches/01_adaptation
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s101-02
+  import:         shared
+  hs-source-dirs: series101/sketches/02_receptive_field
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s101-03
+  import:         shared
+  hs-source-dirs: series101/sketches/03_lateral_inhibition
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s101-04
+  import:         shared
+  hs-source-dirs: series101/sketches/04_eye_optics
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s101-05
+  import:         shared
+  hs-source-dirs: series101/sketches/05_photoreceptor_mosaic
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s101-06
+  import:         shared
+  hs-source-dirs: series101/sketches/06_three_cones
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s101-07
+  import:         shared
+  hs-source-dirs: series101/sketches/07_center_surround
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s101-08
+  import:         shared
+  hs-source-dirs: series101/sketches/08_orientation_selectivity
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s101-09
+  import:         shared
+  hs-source-dirs: series101/sketches/09_cochlea_place_map
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s101-10
+  import:         shared
+  hs-source-dirs: series101/sketches/10_phase_locking
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s101-11
+  import:         shared
+  hs-source-dirs: series101/sketches/11_sound_localization
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s101-12
+  import:         shared
+  hs-source-dirs: series101/sketches/12_touch_receptors
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s101-13
+  import:         shared
+  hs-source-dirs: series101/sketches/13_vestibular
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s101-14
+  import:         shared
+  hs-source-dirs: series101/sketches/14_saccade
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s101-15
+  import:         shared
+  hs-source-dirs: series101/sketches/15_cue_combination
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s102-00
+  import:         shared
+  hs-source-dirs: series102/sketches/00_xray_attenuation
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s102-01
+  import:         shared
+  hs-source-dirs: series102/sketches/01_projection_and_sinogram
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s102-02
+  import:         shared
+  hs-source-dirs: series102/sketches/02_backprojection
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s102-03
+  import:         shared
+  hs-source-dirs: series102/sketches/03_filtered_backprojection
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s102-04
+  import:         shared
+  hs-source-dirs: series102/sketches/04_fourier_slice
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s102-05
+  import:         shared
+  hs-source-dirs: series102/sketches/05_iterative_reconstruction
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s102-06
+  import:         shared
+  hs-source-dirs: series102/sketches/06_artifacts_and_noise
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s102-07
+  import:         shared
+  hs-source-dirs: series102/sketches/07_spin_precession
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s102-08
+  import:         shared
+  hs-source-dirs: series102/sketches/08_t1_t2_contrast
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s102-09
+  import:         shared
+  hs-source-dirs: series102/sketches/09_spin_echo
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s102-10
+  import:         shared
+  hs-source-dirs: series102/sketches/10_gradient_and_position
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s102-11
+  import:         shared
+  hs-source-dirs: series102/sketches/11_k_space
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s102-12
+  import:         shared
+  hs-source-dirs: series102/sketches/12_ultrasound_echo
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s102-13
+  import:         shared
+  hs-source-dirs: series102/sketches/13_doppler_flow
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s102-14
+  import:         shared
+  hs-source-dirs: series102/sketches/14_pet_coincidence
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s102-15
+  import:         shared
+  hs-source-dirs: series102/sketches/15_segment_and_measure
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s103-00
+  import:         shared
+  hs-source-dirs: series103/sketches/00_bci_loop
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s103-01
+  import:         shared
+  hs-source-dirs: series103/sketches/01_p300_speller
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s103-02
+  import:         shared
+  hs-source-dirs: series103/sketches/02_ssvep_selector
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s103-03
+  import:         shared
+  hs-source-dirs: series103/sketches/03_motor_imagery_csp
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s103-04
+  import:         shared
+  hs-source-dirs: series103/sketches/04_cursor_from_neurons
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s103-05
+  import:         shared
+  hs-source-dirs: series103/sketches/05_kalman_decoder
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s103-06
+  import:         shared
+  hs-source-dirs: series103/sketches/06_closed_loop_adaptation
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s103-07
+  import:         shared
+  hs-source-dirs: series103/sketches/07_speech_decoding_toy
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s103-08
+  import:         shared
+  hs-source-dirs: series103/sketches/08_cochlear_implant
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s103-09
+  import:         shared
+  hs-source-dirs: series103/sketches/09_retinal_prosthesis
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s103-10
+  import:         shared
+  hs-source-dirs: series103/sketches/10_electrical_stimulation
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s103-11
+  import:         shared
+  hs-source-dirs: series103/sketches/11_artificial_pancreas
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s103-12
+  import:         shared
+  hs-source-dirs: series103/sketches/12_wearable_fusion
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s103-13
+  import:         shared
+  hs-source-dirs: series103/sketches/13_biometric_matching
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s103-14
+  import:         shared
+  hs-source-dirs: series103/sketches/14_digital_twin_fit
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s103-15
+  import:         shared
+  hs-source-dirs: series103/sketches/15_privacy_and_ethics
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
