@@ -10674,3 +10674,1251 @@ executable s111-15
   hs-source-dirs: series111/sketches/15_responsive_space
   main-is:        Main.hs
   build-depends:  haskell-interactive-art
+
+executable s112-00
+  import:         shared
+  hs-source-dirs: series112/sketches/00_interaction_loop
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s112-01
+  import:         shared
+  hs-source-dirs: series112/sketches/01_fitts_effective
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s112-02
+  import:         shared
+  hs-source-dirs: series112/sketches/02_edges_and_corners
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s112-03
+  import:         shared
+  hs-source-dirs: series112/sketches/03_steering
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s112-04
+  import:         shared
+  hs-source-dirs: series112/sketches/04_menu_depth
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s112-05
+  import:         shared
+  hs-source-dirs: series112/sketches/05_visual_search
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s112-06
+  import:         shared
+  hs-source-dirs: series112/sketches/06_foraging
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s112-07
+  import:         shared
+  hs-source-dirs: series112/sketches/07_klm
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s112-08
+  import:         shared
+  hs-source-dirs: series112/sketches/08_critical_path
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s112-09
+  import:         shared
+  hs-source-dirs: series112/sketches/09_key_layout
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s112-10
+  import:         shared
+  hs-source-dirs: series112/sketches/10_learning_curve
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s112-11
+  import:         shared
+  hs-source-dirs: series112/sketches/11_memory_decay
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s112-12
+  import:         shared
+  hs-source-dirs: series112/sketches/12_slips
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s112-13
+  import:         shared
+  hs-source-dirs: series112/sketches/13_speed_accuracy
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s112-14
+  import:         shared
+  hs-source-dirs: series112/sketches/14_compare_designs
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s112-15
+  import:         shared
+  hs-source-dirs: series112/sketches/15_attentive_canvas
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s113-00
+  import:         shared
+  hs-source-dirs: series113/sketches/00_state_machine
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s113-01
+  import:         shared
+  hs-source-dirs: series113/sketches/01_one_euro
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s113-02
+  import:         shared
+  hs-source-dirs: series113/sketches/02_pointer_gain
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s113-03
+  import:         shared
+  hs-source-dirs: series113/sketches/03_kalman_lead
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s113-04
+  import:         shared
+  hs-source-dirs: series113/sketches/04_bubble_cursor
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s113-05
+  import:         shared
+  hs-source-dirs: series113/sketches/05_semantic_pointing
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s113-06
+  import:         shared
+  hs-source-dirs: series113/sketches/06_fat_finger
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s113-07
+  import:         shared
+  hs-source-dirs: series113/sketches/07_dwell_gaze
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s113-08
+  import:         shared
+  hs-source-dirs: series113/sketches/08_autocorrect
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s113-09
+  import:         shared
+  hs-source-dirs: series113/sketches/09_shape_writing
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s113-10
+  import:         shared
+  hs-source-dirs: series113/sketches/10_kana_flick
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s113-11
+  import:         shared
+  hs-source-dirs: series113/sketches/11_text_entry_measure
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s113-12
+  import:         shared
+  hs-source-dirs: series113/sketches/12_dollar_gesture
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s113-13
+  import:         shared
+  hs-source-dirs: series113/sketches/13_chord_and_marking
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s113-14
+  import:         shared
+  hs-source-dirs: series113/sketches/14_voice_trigger
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s113-15
+  import:         shared
+  hs-source-dirs: series113/sketches/15_instrument
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s114-00
+  import:         shared
+  hs-source-dirs: series114/sketches/00_same_data_eight_ways
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s114-01
+  import:         shared
+  hs-source-dirs: series114/sketches/01_preattentive
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s114-02
+  import:         shared
+  hs-source-dirs: series114/sketches/02_color_maps
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s114-03
+  import:         shared
+  hs-source-dirs: series114/sketches/03_axis_trick
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s114-04
+  import:         shared
+  hs-source-dirs: series114/sketches/04_overview_zoom
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s114-05
+  import:         shared
+  hs-source-dirs: series114/sketches/05_fisheye
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s114-06
+  import:         shared
+  hs-source-dirs: series114/sketches/06_zoom_pan_path
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s114-07
+  import:         shared
+  hs-source-dirs: series114/sketches/07_treemap
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s114-08
+  import:         shared
+  hs-source-dirs: series114/sketches/08_dynamic_query
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s114-09
+  import:         shared
+  hs-source-dirs: series114/sketches/09_brushing
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s114-10
+  import:         shared
+  hs-source-dirs: series114/sketches/10_edge_bundling
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s114-11
+  import:         shared
+  hs-source-dirs: series114/sketches/11_uncertainty
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s114-12
+  import:         shared
+  hs-source-dirs: series114/sketches/12_affordance
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s114-13
+  import:         shared
+  hs-source-dirs: series114/sketches/13_layout_solver
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s114-14
+  import:         shared
+  hs-source-dirs: series114/sketches/14_ambient_display
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s114-15
+  import:         shared
+  hs-source-dirs: series114/sketches/15_data_garden
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s115-00
+  import:         shared
+  hs-source-dirs: series115/sketches/00_reality_continuum
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s115-01
+  import:         shared
+  hs-source-dirs: series115/sketches/01_head_tracking
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s115-02
+  import:         shared
+  hs-source-dirs: series115/sketches/02_motion_to_photon
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s115-03
+  import:         shared
+  hs-source-dirs: series115/sketches/03_visual_vestibular
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s115-04
+  import:         shared
+  hs-source-dirs: series115/sketches/04_redirected_walking
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s115-05
+  import:         shared
+  hs-source-dirs: series115/sketches/05_ray_or_hand
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s115-06
+  import:         shared
+  hs-source-dirs: series115/sketches/06_bimanual
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s115-07
+  import:         shared
+  hs-source-dirs: series115/sketches/07_depth_buttons
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s115-08
+  import:         shared
+  hs-source-dirs: series115/sketches/08_virtual_wall
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s115-09
+  import:         shared
+  hs-source-dirs: series115/sketches/09_pseudo_haptics
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s115-10
+  import:         shared
+  hs-source-dirs: series115/sketches/10_tangible
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s115-11
+  import:         shared
+  hs-source-dirs: series115/sketches/11_rubber_hand
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s115-12
+  import:         shared
+  hs-source-dirs: series115/sketches/12_spatial_audio
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s115-13
+  import:         shared
+  hs-source-dirs: series115/sketches/13_body_menu
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s115-14
+  import:         shared
+  hs-source-dirs: series115/sketches/14_crowd_wall
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s115-15
+  import:         shared
+  hs-source-dirs: series115/sketches/15_shadow_play
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s116-00
+  import:         shared
+  hs-source-dirs: series116/sketches/00_what_is_usable
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s116-01
+  import:         shared
+  hs-source-dirs: series116/sketches/01_heuristic_review
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s116-02
+  import:         shared
+  hs-source-dirs: series116/sketches/02_five_users
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s116-03
+  import:         shared
+  hs-source-dirs: series116/sketches/03_think_aloud
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s116-04
+  import:         shared
+  hs-source-dirs: series116/sketches/04_within_between
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s116-05
+  import:         shared
+  hs-source-dirs: series116/sketches/05_latin_square
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s116-06
+  import:         shared
+  hs-source-dirs: series116/sketches/06_time_is_skewed
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s116-07
+  import:         shared
+  hs-source-dirs: series116/sketches/07_effect_interval
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s116-08
+  import:         shared
+  hs-source-dirs: series116/sketches/08_sus
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s116-09
+  import:         shared
+  hs-source-dirs: series116/sketches/09_workload
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s116-10
+  import:         shared
+  hs-source-dirs: series116/sketches/10_expectation
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s116-11
+  import:         shared
+  hs-source-dirs: series116/sketches/11_log_paths
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s116-12
+  import:         shared
+  hs-source-dirs: series116/sketches/12_gaze_heatmap
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s116-13
+  import:         shared
+  hs-source-dirs: series116/sketches/13_bandit_test
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s116-14
+  import:         shared
+  hs-source-dirs: series116/sketches/14_novelty_effect
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s116-15
+  import:         shared
+  hs-source-dirs: series116/sketches/15_usability_lab
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s117-00
+  import:         shared
+  hs-source-dirs: series117/sketches/00_situations
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s117-01
+  import:         shared
+  hs-source-dirs: series117/sketches/01_contrast
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s117-02
+  import:         shared
+  hs-source-dirs: series117/sketches/02_color_vision
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s117-03
+  import:         shared
+  hs-source-dirs: series117/sketches/03_captions
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s117-04
+  import:         shared
+  hs-source-dirs: series117/sketches/04_scanning
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s117-05
+  import:         shared
+  hs-source-dirs: series117/sketches/05_target_size
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s117-06
+  import:         shared
+  hs-source-dirs: series117/sketches/06_screen_reader
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s117-07
+  import:         shared
+  hs-source-dirs: series117/sketches/07_plain_words
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s117-08
+  import:         shared
+  hs-source-dirs: series117/sketches/08_operational_transform
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s117-09
+  import:         shared
+  hs-source-dirs: series117/sketches/09_crdt
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s117-10
+  import:         shared
+  hs-source-dirs: series117/sketches/10_awareness
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s117-11
+  import:         shared
+  hs-source-dirs: series117/sketches/11_network_lag
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s117-12
+  import:         shared
+  hs-source-dirs: series117/sketches/12_floor_control
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s117-13
+  import:         shared
+  hs-source-dirs: series117/sketches/13_crowd_answers
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s117-14
+  import:         shared
+  hs-source-dirs: series117/sketches/14_privacy_blur
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s117-15
+  import:         shared
+  hs-source-dirs: series117/sketches/15_shared_mural
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s118-00
+  import:         shared
+  hs-source-dirs: series118/sketches/00_initiative
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s118-01
+  import:         shared
+  hs-source-dirs: series118/sketches/01_error_costs
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s118-02
+  import:         shared
+  hs-source-dirs: series118/sketches/02_adaptive_menu
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s118-03
+  import:         shared
+  hs-source-dirs: series118/sketches/03_undo
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s118-04
+  import:         shared
+  hs-source-dirs: series118/sketches/04_calibration
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s118-05
+  import:         shared
+  hs-source-dirs: series118/sketches/05_reliance
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s118-06
+  import:         shared
+  hs-source-dirs: series118/sketches/06_complementarity
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s118-07
+  import:         shared
+  hs-source-dirs: series118/sketches/07_explanations
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s118-08
+  import:         shared
+  hs-source-dirs: series118/sketches/08_ambiguity
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s118-09
+  import:         shared
+  hs-source-dirs: series118/sketches/09_example_programming
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s118-10
+  import:         shared
+  hs-source-dirs: series118/sketches/10_steering
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s118-11
+  import:         shared
+  hs-source-dirs: series118/sketches/11_variation_grid
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s118-12
+  import:         shared
+  hs-source-dirs: series118/sketches/12_agent_steps
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s118-13
+  import:         shared
+  hs-source-dirs: series118/sketches/13_vigilance
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s118-14
+  import:         shared
+  hs-source-dirs: series118/sketches/14_feedback_loop
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s118-15
+  import:         shared
+  hs-source-dirs: series118/sketches/15_co_drawing
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s119-00
+  import:         shared
+  hs-source-dirs: series119/sketches/00_personal_space
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s119-01
+  import:         shared
+  hs-source-dirs: series119/sketches/01_stop_distance
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s119-02
+  import:         shared
+  hs-source-dirs: series119/sketches/02_group_params
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s119-03
+  import:         shared
+  hs-source-dirs: series119/sketches/03_social_force
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s119-04
+  import:         shared
+  hs-source-dirs: series119/sketches/04_freezing_robot
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s119-05
+  import:         shared
+  hs-source-dirs: series119/sketches/05_velocity_obstacle
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s119-06
+  import:         shared
+  hs-source-dirs: series119/sketches/06_pass_side
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s119-07
+  import:         shared
+  hs-source-dirs: series119/sketches/07_social_path
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s119-08
+  import:         shared
+  hs-source-dirs: series119/sketches/08_approach
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s119-09
+  import:         shared
+  hs-source-dirs: series119/sketches/09_f_formation
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s119-10
+  import:         shared
+  hs-source-dirs: series119/sketches/10_queue
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s119-11
+  import:         shared
+  hs-source-dirs: series119/sketches/11_side_by_side
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s119-12
+  import:         shared
+  hs-source-dirs: series119/sketches/12_flow_map
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s119-13
+  import:         shared
+  hs-source-dirs: series119/sketches/13_elevator
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s119-14
+  import:         shared
+  hs-source-dirs: series119/sketches/14_sound_presence
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s119-15
+  import:         shared
+  hs-source-dirs: series119/sketches/15_plaza
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s120-00
+  import:         shared
+  hs-source-dirs: series120/sketches/00_channels
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s120-01
+  import:         shared
+  hs-source-dirs: series120/sketches/01_gaze_cone
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s120-02
+  import:         shared
+  hs-source-dirs: series120/sketches/02_joint_attention
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s120-03
+  import:         shared
+  hs-source-dirs: series120/sketches/03_eye_contact
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s120-04
+  import:         shared
+  hs-source-dirs: series120/sketches/04_pointing
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s120-05
+  import:         shared
+  hs-source-dirs: series120/sketches/05_reference
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s120-06
+  import:         shared
+  hs-source-dirs: series120/sketches/06_gesture_timing
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s120-07
+  import:         shared
+  hs-source-dirs: series120/sketches/07_beat_and_arc
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s120-08
+  import:         shared
+  hs-source-dirs: series120/sketches/08_turn_taking
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s120-09
+  import:         shared
+  hs-source-dirs: series120/sketches/09_backchannel
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s120-10
+  import:         shared
+  hs-source-dirs: series120/sketches/10_grounding
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s120-11
+  import:         shared
+  hs-source-dirs: series120/sketches/11_dialogue_state
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s120-12
+  import:         shared
+  hs-source-dirs: series120/sketches/12_nonverbal_sound
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s120-13
+  import:         shared
+  hs-source-dirs: series120/sketches/13_sound_direction
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s120-14
+  import:         shared
+  hs-source-dirs: series120/sketches/14_multimodal_fusion
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s120-15
+  import:         shared
+  hs-source-dirs: series120/sketches/15_puppet_theater
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s121-00
+  import:         shared
+  hs-source-dirs: series121/sketches/00_two_way_intent
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s121-01
+  import:         shared
+  hs-source-dirs: series121/sketches/01_changing_goal
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s121-02
+  import:         shared
+  hs-source-dirs: series121/sketches/02_plan_recognition
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s121-03
+  import:         shared
+  hs-source-dirs: series121/sketches/03_early_enough
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s121-04
+  import:         shared
+  hs-source-dirs: series121/sketches/04_irrational
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s121-05
+  import:         shared
+  hs-source-dirs: series121/sketches/05_false_belief
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s121-06
+  import:         shared
+  hs-source-dirs: series121/sketches/06_perspective
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s121-07
+  import:         shared
+  hs-source-dirs: series121/sketches/07_level_k
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s121-08
+  import:         shared
+  hs-source-dirs: series121/sketches/08_hidden_intent_planning
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s121-09
+  import:         shared
+  hs-source-dirs: series121/sketches/09_signal_design
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s121-10
+  import:         shared
+  hs-source-dirs: series121/sketches/10_floor_projection
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s121-11
+  import:         shared
+  hs-source-dirs: series121/sketches/11_surprise
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s121-12
+  import:         shared
+  hs-source-dirs: series121/sketches/12_explain_plan
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s121-13
+  import:         shared
+  hs-source-dirs: series121/sketches/13_convention
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s121-14
+  import:         shared
+  hs-source-dirs: series121/sketches/14_intent_mismatch
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s121-15
+  import:         shared
+  hs-source-dirs: series121/sketches/15_silent_kitchen
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s122-00
+  import:         shared
+  hs-source-dirs: series122/sketches/00_admittance
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s122-01
+  import:         shared
+  hs-source-dirs: series122/sketches/01_co_carry
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s122-02
+  import:         shared
+  hs-source-dirs: series122/sketches/02_human_stiffness
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s122-03
+  import:         shared
+  hs-source-dirs: series122/sketches/03_guides
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s122-04
+  import:         shared
+  hs-source-dirs: series122/sketches/04_task_allocation
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s122-05
+  import:         shared
+  hs-source-dirs: series122/sketches/05_fluency
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s122-06
+  import:         shared
+  hs-source-dirs: series122/sketches/06_anticipation
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s122-07
+  import:         shared
+  hs-source-dirs: series122/sketches/07_dynamic_schedule
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s122-08
+  import:         shared
+  hs-source-dirs: series122/sketches/08_teleop_delay
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s122-09
+  import:         shared
+  hs-source-dirs: series122/sketches/09_automation_levels
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s122-10
+  import:         shared
+  hs-source-dirs: series122/sketches/10_takeover
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s122-11
+  import:         shared
+  hs-source-dirs: series122/sketches/11_one_human_many
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s122-12
+  import:         shared
+  hs-source-dirs: series122/sketches/12_ergonomic_pose
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s122-13
+  import:         shared
+  hs-source-dirs: series122/sketches/13_shared_pace
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s122-14
+  import:         shared
+  hs-source-dirs: series122/sketches/14_error_recovery
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s122-15
+  import:         shared
+  hs-source-dirs: series122/sketches/15_duet_workshop
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s123-00
+  import:         shared
+  hs-source-dirs: series123/sketches/00_feedback_types
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s123-01
+  import:         shared
+  hs-source-dirs: series123/sketches/01_kinesthetic
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s123-02
+  import:         shared
+  hs-source-dirs: series123/sketches/02_physical_correction
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s123-03
+  import:         shared
+  hs-source-dirs: series123/sketches/03_evaluative_feedback
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s123-04
+  import:         shared
+  hs-source-dirs: series123/sketches/04_ask_which
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s123-05
+  import:         shared
+  hs-source-dirs: series123/sketches/05_when_to_ask
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s123-06
+  import:         shared
+  hs-source-dirs: series123/sketches/06_label_noise
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s123-07
+  import:         shared
+  hs-source-dirs: series123/sketches/07_many_teachers
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s123-08
+  import:         shared
+  hs-source-dirs: series123/sketches/08_reward_hacking
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s123-09
+  import:         shared
+  hs-source-dirs: series123/sketches/09_side_effects
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s123-10
+  import:         shared
+  hs-source-dirs: series123/sketches/10_off_switch
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s123-11
+  import:         shared
+  hs-source-dirs: series123/sketches/11_what_not_said
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s123-12
+  import:         shared
+  hs-source-dirs: series123/sketches/12_machine_teaching
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s123-13
+  import:         shared
+  hs-source-dirs: series123/sketches/13_show_learning
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s123-14
+  import:         shared
+  hs-source-dirs: series123/sketches/14_language_correction
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s123-15
+  import:         shared
+  hs-source-dirs: series123/sketches/15_teach_a_dance
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s124-00
+  import:         shared
+  hs-source-dirs: series124/sketches/00_design_space
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s124-01
+  import:         shared
+  hs-source-dirs: series124/sketches/01_triangles_story
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s124-02
+  import:         shared
+  hs-source-dirs: series124/sketches/02_social_actor
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s124-03
+  import:         shared
+  hs-source-dirs: series124/sketches/03_voice_and_role
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s124-04
+  import:         shared
+  hs-source-dirs: series124/sketches/04_trust_repair
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s124-05
+  import:         shared
+  hs-source-dirs: series124/sketches/05_overtrust
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s124-06
+  import:         shared
+  hs-source-dirs: series124/sketches/06_novelty
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s124-07
+  import:         shared
+  hs-source-dirs: series124/sketches/07_robot_teasing
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s124-08
+  import:         shared
+  hs-source-dirs: series124/sketches/08_wizard_of_oz
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s124-09
+  import:         shared
+  hs-source-dirs: series124/sketches/09_questionnaire_overlap
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s124-10
+  import:         shared
+  hs-source-dirs: series124/sketches/10_video_or_real
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s124-11
+  import:         shared
+  hs-source-dirs: series124/sketches/11_care_balance
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s124-12
+  import:         shared
+  hs-source-dirs: series124/sketches/12_privacy_home
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s124-13
+  import:         shared
+  hs-source-dirs: series124/sketches/13_who_benefits
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s124-14
+  import:         shared
+  hs-source-dirs: series124/sketches/14_responsibility
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
+
+executable s124-15
+  import:         shared
+  hs-source-dirs: series124/sketches/15_robot_town
+  main-is:        Main.hs
+  build-depends:  haskell-interactive-art
